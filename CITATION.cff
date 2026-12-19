@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Se usar este material, cite assim."
+title: "Imagens melhores de IA"
+type: software
+authors:
+  - alias: lucasdoreac
+date-released: 2026-12-19
+license: MIT
+repository-code: "https://github.com/Lucasdoreac/imagens-melhores-de-ia"
+abstract: "Site em português com ilustrações próprias sobre como representar a inteligência artificial sem clichês. Inspirado em Better Images of AI (não afiliado)."

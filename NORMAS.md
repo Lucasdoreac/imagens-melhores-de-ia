@@ -1,0 +1,25 @@
+# Normas seguidas e como foram verificadas
+
+Última revisão: 2026-12-19. Este arquivo diz o que foi feito e conferido. **Nenhuma certificação ou conformidade formal é alegada.**
+
+## Acessibilidade
+| Norma | O que é (fonte primária) | O que fizemos | Como verificamos |
+|---|---|---|---|
+| WCAG 2.2, nível AA | Recomendação do W3C de 2024-12-12 ([w3.org/TR/WCAG22](https://www.w3.org/TR/WCAG22/)), lida diretamente | Contraste mínimo, foco visível, alvos de 44 px, texto alternativo, idioma, ordem de leitura, sem armadilha de teclado, movimento respeita `prefers-reduced-motion` | axe-core (regras wcag2a, wcag2aa, wcag21a/aa, wcag22aa e best-practice) em `index.html` e `glossario.html`: 0 violações na última rodada; navegação por teclado (Tab percorre link de pular, menu e botão; Enter aciona o botão; foco com contorno visível). |
+| ISO/IEC 40500 | É a WCAG 2.0 publicada como norma ISO. A página da ISO respondeu 403 à leitura automática; a equivalência vem do W3C. | Coberta pela WCAG 2.2 (quem atende à 2.2 atende à 2.0 e 2.1, segundo o W3C). | Mesma checagem acima. |
+| ABNT NBR 17225:2025 | "Acessibilidade em conteúdo e aplicações web — Requisitos", primeira edição de 2025-03-11, desenvolvida a partir da WCAG 2.2 (segundo a ABNT e fontes secundárias achadas na busca). **Não lemos o texto integral**; a tabela de correspondência vista foi de um trabalho acadêmico. | Seguimos a WCAG 2.2 AA, que é a base declarada da norma. | Mesma checagem do axe. **Não validamos critério a critério contra o texto da NBR.** Uma revisão com o texto oficial está pendente. |
+
+Limite: ferramenta automática pega só parte dos problemas. Falta teste com leitor de tela (VoiceOver, NVDA) e com pessoas.
+
+## Vocabulário de IA
+- **ISO/IEC 22989:2022**, conceitos e terminologia de IA: o `glossario.html` usa os mesmos assuntos. A página da ISO bloqueou a leitura (403) e a norma é paga; só vimos o resumo público do escopo. Por isso **as definições são explicações nossas, não citação**.
+
+## Idioma e datas
+- `lang="pt-BR"` (etiqueta BCP 47, com código de idioma ISO 639-1 `pt`). Datas em ISO 8601 (`2026-12-19`) no atributo `datetime`, com texto legível ao lado.
+
+## Gestão de IA
+- **ISO/IEC 42001** (sistemas de gestão de IA) é apenas citada como referência. Este projeto **não** declara conformidade nem certificação com ela.
+
+## Conteúdo e direitos
+- Texto próprio; resumos do Better Images of AI com crédito e link. Nenhuma imagem de IA generativa. Nenhuma imagem de terceiros.
+- Segurança: `gitleaks detect` antes do commit.
