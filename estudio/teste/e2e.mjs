@@ -1,10 +1,11 @@
 // Teste de ponta a ponta do estúdio, pelo navegador real. Uso (a partir de uma pasta que tenha playwright-core e axe-core):
 //   SITE=http://127.0.0.1:8792 BK=http://127.0.0.1:8793 JOBS=/tmp/jobs CHROME=/caminho/chrome node estudio/teste/e2e.mjs
+// O axe entra por addInitScript (CDP): não passa pela CSP da página, que continua valendo.
 import { chromium } from 'playwright-core'; import fs from 'fs'; import { execFileSync } from 'child_process'; import { createRequire } from 'module';
 const require = createRequire(import.meta.url); const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const { SITE, BK, JOBS, CHROME, REPO } = process.env; const CAP = REPO + '/capturas/estudio/'; fs.mkdirSync(CAP, { recursive: true });
+const { SITE, BK, JOBS, CHROME, REPO } = process.env; const CAP = (process.env.CAP ? process.env.CAP + '/' : REPO + '/capturas/estudio/'); fs.mkdirSync(CAP, { recursive: true });
 let ok = 0, falhas = []; const t = (nome, cond, det = '') => { if (cond) { ok++; console.log('  ok  ', nome); } else { falhas.push(nome); console.log('  FALHA', nome, det); } };
-const b = await chromium.launch({ executablePath: CHROME }); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
+const b = await chromium.launch({ executablePath: CHROME }); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); await ctx.addInitScript({ content: axe }); const p = await ctx.newPage();
 const erros = []; p.on('pageerror', e => erros.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
 await p.goto(SITE + '/estudio.html'); await p.waitForSelector('#camadas li');
 const E = () => p.evaluate(() => JSON.parse(JSON.stringify({ sel: window.__estudio.sel, objs: window.__estudio.cena.objetos, v: window.__estudio.versoes.length })));
@@ -23,7 +24,7 @@ await p.mouse.move(bx[0], bx[1]); await p.mouse.down(); await p.mouse.move(bx[0]
 const al = await p.evaluate(() => { const r = document.querySelector('#al').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); const w0 = cm.w; await p.mouse.move(al[0], al[1]); await p.mouse.down(); await p.mouse.move(al[0] + 20, al[1] + 10, { steps: 4 }); await p.mouse.up(); t('alça redimensiona', (await get('caneca')).w > w0);
 await p.click('#desfazer'); await p.click('#desfazer'); t('desfazer reverte arrasto e redimensionamento', (await get('caneca')).x === cxm && (await get('caneca')).w === w0);
 console.log('5. desfazer e refazer'); await p.click('#desfazer'); await p.click('#desfazer'); t('desfazer x2 volta caneca', (await get('caneca')).x === cx0); await p.click('#refazer'); await p.click('#refazer'); t('refazer x2', (await get('caneca')).x === cx0 + 11);
-await p.keyboard.press('Control+z'); 
+await p.keyboard.press('Control+z');
 console.log('6. persistência após recarregar'); await p.keyboard.press('Control+Shift+z'); const antes = await E(); await p.reload(); await p.waitForSelector('#camadas li'); const dep = await E();
 t('objetos iguais após recarregar', JSON.stringify(antes.objs) === JSON.stringify(dep.objs)); t('trava persistiu', (await get('mesa')).travado === true);
 console.log('7. exportar e importar (ida e volta)');
@@ -95,9 +96,9 @@ await p.selectOption('#cmp-a', 'v-prova-v2'); await p.selectOption('#cmp-b', 'v-
 t('prova: comparação v2 × gerada mede diferença (não zero)', !/Diferença média: 0\.00%/.test(await p.textContent('#cmp-res')), await p.textContent('#cmp-res'));
 await p.selectOption('#cmp-a', 'v-prova-v1'); await p.selectOption('#cmp-b', 'v-prova-v2'); await p.evaluate(() => { document.querySelector('#cmp-res').textContent = ''; }); await p.click('#comparar'); await p.waitForFunction(() => /Diferença média/.test(document.querySelector('#cmp-res').textContent));
 t('prova: comparação v1 × v2 mede diferença', !/Diferença média: 0\.00%/.test(await p.textContent('#cmp-res')), await p.textContent('#cmp-res'));
-console.log('15. axe e mobile'); await p.addScriptTag({ content: axe }); const ax = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 1280:', ax.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 1280 sem violações', ax.violations.length === 0);
+console.log('15. axe e mobile'); const ax = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 1280:', ax.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 1280 sem violações', ax.violations.length === 0);
 const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 844 }); await m.goto(SITE + '/estudio.html'); await m.waitForSelector('#camadas li'); t('sem rolagem horizontal em 390 px', await m.evaluate(() => document.documentElement.scrollWidth) <= 390, await m.evaluate(() => [...document.querySelectorAll('body *')].filter(n => n.getBoundingClientRect().right > 392).slice(0, 4).map(n => n.tagName + '#' + n.id + '.' + n.className + ':' + Math.round(n.getBoundingClientRect().right)).join(' ')));
-await m.screenshot({ path: CAP + 'estudio-390.png', fullPage: true }); await m.addScriptTag({ content: axe }); const am = await m.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 390:', am.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 390 sem violações', am.violations.length === 0);
+await m.screenshot({ path: CAP + 'estudio-390.png', fullPage: true }); const am = await m.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 390:', am.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 390 sem violações', am.violations.length === 0);
 const rm = await ctx.newPage(); await rm.emulateMedia({ reducedMotion: 'reduce' }); await rm.goto(SITE + '/estudio.html'); t('carrega com movimento reduzido', await rm.locator('#camadas li').count() > 0);
 t('sem erros de console/página', erros.length === 0, erros.slice(0, 3).join(' | '));
 await b.close(); console.log(`\n${ok} ok, ${falhas.length} falhas`, falhas); process.exit(falhas.length ? 1 : 0);

@@ -85,7 +85,7 @@ export async function svgParaPNG(svg, l, a) {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try { const img = new Image(); img.src = url; await img.decode();
     const cv = document.createElement('canvas'); cv.width = l; cv.height = a; const g = cv.getContext('2d'); g.drawImage(img, 0, 0, l, a);
-    return { canvas: cv, blob: await (await fetch(cv.toDataURL('image/png'))).blob() }; } finally { URL.revokeObjectURL(url); }
+    return { canvas: cv, blob: dataUrlParaBlob(cv.toDataURL('image/png')) }; } finally { URL.revokeObjectURL(url); }
 }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
@@ -104,6 +104,9 @@ export function zip(arquivos) { // [{nome, dados:Uint8Array}] sem compressão, d
 
 // ---------- sanitização de SVG ----------
 const PERMITIDOS = new Set(['svg', 'g', 'a', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'text', 'tspan', 'title', 'desc', 'defs']);
+// Sem fetch: a CSP do site só deixa a página falar com o próprio servidor e com o adaptador local.
+function dataUrlParaBlob(u) { const [cab, b64] = u.split(','), bin = atob(b64), v = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) v[i] = bin.charCodeAt(i); return new Blob([v], { type: cab.slice(5, cab.indexOf(';')) }); }
+
 export function sanitizarSVG(texto) {
   const rel = { removidos: {}, ignorados: 0, avisos: [] }; const conta = (k) => { rel.removidos[k] = (rel.removidos[k] || 0) + 1; };
   if (typeof texto !== 'string' || texto.length > 2e6) return { erro: 'Arquivo vazio ou maior que 2 MB.', rel };
