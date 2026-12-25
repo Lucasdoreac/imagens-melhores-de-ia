@@ -1,6 +1,6 @@
 # Normas seguidas e como foram verificadas
 
-Última revisão: 2026-12-19. Este arquivo diz o que foi feito e conferido. **Nenhuma certificação ou conformidade formal é alegada.**
+Última revisão: 2026-12-25. Este arquivo diz o que foi feito e conferido. **Nenhuma certificação ou conformidade formal é alegada.**
 
 ## Acessibilidade
 | Norma | O que é (fonte primária) | O que fizemos | Como verificamos |
@@ -23,3 +23,13 @@ Limite: ferramenta automática pega só parte dos problemas. Falta teste com lei
 ## Conteúdo e direitos
 - Texto próprio; resumos do Better Images of AI com crédito e link. Nenhuma imagem de IA generativa. Nenhuma imagem de terceiros.
 - Segurança: `gitleaks detect` antes do commit.
+
+## Laboratório de métodos (2026-12-25)
+- Uso de IA declarado na página: assistente de IA escreveu código e texto (sob direção de lucasdoreac); um modelo de imagem gerou **uma** imagem, só em `laboratorio.html`, rotulada. O resto do site não usa imagem gerada.
+- Sem endosso: o Better Images of AI adota política contrária à IA generativa e não tem relação com o laboratório; a página diz isso.
+- Testes do laboratório: ver o registro de verificação no CHANGELOG.
+
+### Estúdio SVG (2026-12-25)
+- axe-core (wcag2a/aa, 2.1, 2.2 AA, boas práticas): 0 violações em `estudio.html` em 1280 e 390 px, na própria bateria `estudio/teste/e2e.mjs`; sem rolagem horizontal em 390 px; teclado: setas movem o objeto selecionado, botões de camada com nome acessível, desfazer por Ctrl/Cmd+Z.
+- SVG de entrada é tratado como dado hostil: lista permitida de elementos, remoção de scripts, eventos e referências externas, testado com arquivo malicioso (nenhum código executou).
+- Limite: sem teste com leitor de tela; arrastar com mouse não foi coberto pelo teste automático (só teclado e campos numéricos).

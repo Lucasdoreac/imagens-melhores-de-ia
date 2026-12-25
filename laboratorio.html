@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de métodos · Imagens melhores de IA</title>
+<meta name="description" content="Mesmo pedido, dois métodos: uma imagem desenhada por código sem modelo de imagem e outra gerada por um modelo de imagem. Prompt, código, resultados, medidas e limites.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#principal">Ir para o conteúdo</a>
+<header class="top"><div class="wrap">
+<a class="marca" href="index.html">Imagens melhores de IA</a>
+<nav aria-label="Seções do laboratório"><ul>
+<li><a href="index.html">Voltar ao site</a></li><li><a href="estudio.html">Estúdio SVG</a></li><li><a href="#brief">Pedido</a></li><li><a href="#lado-a-lado">Resultados</a></li><li><a href="#criterios">Critérios</a></li><li><a href="#metodos">Métodos</a></li><li><a href="#unlimited">Unlimited-SVG</a></li>
+</ul></nav></div></header>
+<main id="principal">
+<div class="hero"><div class="wrap">
+<h1 style="font-size:clamp(2.4rem,7vw,5.2rem)">Laboratório de métodos</h1>
+<p class="lead">O mesmo pedido de imagem, feito de duas maneiras: um programa que desenha pixel a pixel e um modelo de imagem. Aqui estão o texto do pedido, o código, os dois resultados e o que cada um tem de bom e de ruim.</p>
+<p class="aviso">O <a href="estudio.html">Estúdio SVG</a> é a ferramenta: aqui está a comparação de métodos que a motivou.</p>
+<p class="aviso"><strong>Esta página usa IA generativa de propósito.</strong> Ela é um experimento rotulado e não muda a regra do resto do site, que não usa imagens geradas. O projeto Better Images of AI adota a política contrária para a biblioteca dele e <strong>não tem relação com este laboratório nem o endossa</strong>.</p>
+</div></div>
+
+<section id="quem-fez"><div class="wrap">
+<h2>Que IA foi usada, e onde</h2>
+<p class="intro">São dois usos diferentes, e misturar os dois engana quem lê.</p>
+<div class="dois">
+<div class="caixa"><span class="etiqueta">Sem modelo de imagem</span><h3>IA que ajuda a escrever código</h3><p>Um assistente de IA escreveu o programa <code>programmatic.py</code>. O programa, rodando, desenha a imagem com regras e números fixos: nenhum modelo de imagem entra na conta. O modelo exato do assistente que escreveu esse programa não foi registrado. O texto e o código do site foram escritos com ajuda de assistentes de IA, sob direção de lucasdoreac.</p></div>
+<div class="caixa"><span class="etiqueta gen">Com modelo de imagem</span><h3>IA que gera a imagem</h3><p>O segundo resultado saiu de um modelo de imagem usado pelo ChatGPT, com o pedido da seção abaixo, copiado letra por letra. A versão do modelo e a semente não aparecem na tela do serviço, então não registramos nenhuma das duas.</p></div>
+</div>
+</div></section>
+
+<section id="brief" class="escura"><div class="wrap">
+<h2>O pedido comum</h2>
+<p class="intro">O mesmo texto serviu de roteiro para o código e de prompt para o modelo de imagem. Está em inglês porque foi enviado assim ao modelo. Não é uma promessa de que os dois métodos entreguem a mesma imagem.</p>
+<pre class="prompt" id="brief-texto" tabindex="0" aria-label="Texto do pedido comum">Editorial illustration, landscape 3:2, for a critical literacy website about what artificial intelligence really is. A real human annotation worker at an angled desk examining examples on a monitor in the foreground; separate, visible server racks and a cooling-water pipe in the background; a small panel of deliberately unlabeled, irregular data points and one highlighted uncertain example, suggesting statistical processing without promising any mathematical distribution. Show the tangible labor, review and infrastructure behind AI, not an anthropomorphic agent. Sophisticated contemporary screen-printed magazine illustration, warm off-white paper, black ink, teal, brick-red and mustard, subtle tactile texture, strong editorial composition, readable silhouettes at mobile width. NO humanoid robot, glowing brain, robotic hand, neon cyber imagery, invented metrics, words, text, logos or watermarks. Entire image original, no imitation of a specific artist. This is a clearly labeled experimental generative result for a comparison of image production methods.</pre>
+<div class="acoes"><button class="btn2" type="button" data-copiar="brief-texto" data-aviso="Pedido copiado.">Copiar o pedido</button><a class="btn2" href="lab/brief-prompt.txt" download>Baixar brief-prompt.txt</a></div>
+</div></section>
+
+<section id="lado-a-lado"><div class="wrap">
+<h2>Os dois resultados</h2>
+<p class="intro">Mesmo tamanho, 1536 × 1024 pixels. Nenhum é fotografia nem dado medido: o trabalhador, as máquinas e a nuvem de pontos formam uma cena inventada para ilustrar. As cores dos pontos não representam nenhuma distribuição real.</p>
+<div class="lab-grade">
+<figure>
+<span class="etiqueta">Programa em Python (Pillow), sem modelo de imagem</span>
+<img src="assets/lab/programmatic-1200.webp" srcset="assets/lab/programmatic-640.webp 640w, assets/lab/programmatic-1200.webp 1200w" sizes="(min-width:60rem) 50vw, 100vw" width="1200" height="800" alt="Ilustração em formas chapadas: uma trabalhadora de coque e suéter vermelho olha, numa mesa verde, um monitor com três cartões de exemplo, dois marcados e um em amarelo sem marca. Ao fundo, fileiras de servidores pretos e um cano verde. No alto, um quadro com pontos em três cores e um ponto isolado ligado ao monitor por uma linha." loading="lazy">
+<figcaption><b>Desenhada por código.</b> Arquivo original: 762.261 bytes (PNG). Versão da página: WebP de 83.656 bytes. SHA-256 do original: <code>85646747…711fa</code>, o mesmo em duas execuções (0,9 s e 2,0 s neste Mac). <a href="lab/originais/programmatic.png" download>Baixar o PNG original</a> · <a href="lab/programatico/programmatic.py">Ver o código</a></figcaption>
+</figure>
+<figure>
+<span class="etiqueta gen">Modelo de imagem (ChatGPT), IA generativa</span>
+<img src="assets/lab/generative-1200.webp" srcset="assets/lab/generative-640.webp 640w, assets/lab/generative-1200.webp 1200w" sizes="(min-width:60rem) 50vw, 100vw" width="1200" height="800" alt="Ilustração em estilo de serigrafia: uma trabalhadora de cabelo cacheado e brincos de argola, de suéter vermelho, apoia o queixo na mão e olha um monitor com três fotos em preto e branco, um pássaro, um cachorro e um gato, com duas caixas marcadas e uma vazia. Ao fundo à esquerda, dois colegas trabalham em mesas. À direita, racks de servidores e um grande cano com água. No alto, um quadro com pontos coloridos e um ponto isolado ligado ao monitor." loading="lazy">
+<figcaption><b>Gerada por modelo.</b> Arquivo original: 3.766.309 bytes (PNG). Versão da página: WebP de 262.814 bytes. SHA-256 do original: <code>1acfb63e…843cd</code>. Não há como repetir: sem semente, sem versão do modelo. <a href="lab/originais/generative.png" download>Baixar o PNG original</a></figcaption>
+</figure>
+</div>
+<h3 style="margin-top:2.5rem">O que vimos, com os olhos</h3>
+<div class="dois" style="margin-top:1rem">
+<div class="caixa"><h3>Programa</h3><ul><li>Cada elemento do pedido está na imagem e nada foi inventado fora dele: sem texto, sem número.</li><li>A figura é rígida e a expressão do rosto é dura. Há uma marca no ouvido, que parece um “7”, sem sentido.</li><li>Só uma pessoa aparece: a ideia de trabalho coletivo se perde.</li></ul></div>
+<div class="caixa"><h3>Modelo de imagem</h3><ul><li>Textura, gesto e luz bem mais ricos. Há colegas ao fundo, uma planta e uma caneca: o trabalho parece trabalho.</li><li>Pôs fotos de animais na tela, o que o pedido não dizia. Na viga vermelha do teto aparecem marcas parecidas com letras, embora o pedido proibisse texto.</li><li>Parece mais verdadeira do que é: a cena é imaginária. Qualidade visual não prova fato.</li></ul></div>
+</div>
+<p class="aviso" style="margin-top:2rem">Nota nossa, de olho nu, sem teste com público. Uma revisão por pessoas fora do projeto ainda não foi feita.</p>
+</div></section>
+
+<section id="criterios" class="escura"><div class="wrap">
+<h2>Critérios de avaliação</h2>
+<p class="intro">Cada linha diz se o dado foi <b>medido</b> (número tirado dos arquivos) ou <b>observado</b> (julgamento nosso).</p>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela 1" style="color:var(--ink)"><table>
+<caption>Programa Pillow e modelo de imagem, no mesmo pedido</caption>
+<thead><tr><th scope="col">Critério</th><th scope="col">Programa (Pillow)</th><th scope="col">Modelo de imagem</th><th scope="col">Tipo</th></tr></thead><tbody>
+<tr><th scope="row">Aderência ao pedido</th><td>Alta: tudo o que foi pedido, nada a mais.</td><td>Média: cumpre a cena, mas acrescenta animais e marcas de texto.</td><td>Observado</td></tr>
+<tr><th scope="row">Clareza da ideia</th><td>Boa: três regiões separadas (trabalho, máquina, pontos).</td><td>Boa, mais legível ao olhar, embora mais cheia.</td><td>Observado</td></tr>
+<tr><th scope="row">Fidelidade e verdade</th><td>Cena inventada, rotulada como tal.</td><td>Cena inventada, com aparência de reportagem. Exige rótulo claro.</td><td>Observado</td></tr>
+<tr><th scope="row">Documento ou ilustração</th><td>Ilustração.</td><td>Ilustração. Nenhuma das duas serve de prova de nada.</td><td>Observado</td></tr>
+<tr><th scope="row">Pixels</th><td>1536 × 1024</td><td>1536 × 1024</td><td>Medido</td></tr>
+<tr><th scope="row">Bytes do original</th><td>762.261 (PNG)</td><td>3.766.309 (PNG)</td><td>Medido</td></tr>
+<tr><th scope="row">Bytes na página</th><td>83.656 (WebP, 1200 px)</td><td>262.814 (WebP, 1200 px)</td><td>Medido</td></tr>
+<tr><th scope="row">Editabilidade</th><td>Alta: muda uma linha e roda de novo.</td><td>Baixa: só refazendo o pedido ou retocando a imagem.</td><td>Observado</td></tr>
+<tr><th scope="row">Determinismo</th><td>Mesmo SHA-256 em duas execuções.</td><td>Não testado; sem semente exposta.</td><td>Medido / não testado</td></tr>
+<tr><th scope="row">Custo e licença</th><td>Gratuito. Pillow tem licença MIT-CMU. O resultado é nosso.</td><td>Custo da conta no serviço. A situação de direitos do resultado fica em aberto: não verificamos o texto dos termos.</td><td>Declarado</td></tr>
+<tr><th scope="row">Mobile, axe e teclado</th><td colspan="2">Medido na própria página: ver NORMAS.md. As duas imagens têm texto alternativo completo e legenda.</td><td>Medido</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="codigo-sec"><div class="wrap">
+<h2>O código do método sem modelo</h2>
+<p class="intro">Programa de Python com Pillow 13.0.0, semente 81. Duas execuções deram o mesmo arquivo.</p>
+<div class="acoes"><button class="btn2" type="button" data-copiar="codigo" data-aviso="Código copiado.">Copiar o código</button><a class="btn2" href="lab/programatico/programmatic.py">Abrir programmatic.py</a></div>
+<details id="det-codigo"><summary>Mostrar o código aqui</summary><pre class="codigo" id="codigo" data-src="lab/programatico/programmatic.py" tabindex="0" aria-label="Código programmatic.py">Carregando…</pre></details>
+<p>Para rodar: <code>uv run --no-project --with pillow python lab/programatico/programmatic.py</code>.</p>
+</div></section>
+
+<section id="painel" class="escura"><div class="wrap">
+<h2>Mini-benchmark: o mesmo painel por dois métodos sem modelo</h2>
+<p class="intro">Para medir de verdade, usamos só o painel de pontos. Os 180 pontos e o ponto incerto são <b>sintéticos</b>, sorteados com semente fixa (81), e <b>não representam dado real nem distribuição universal</b>.</p>
+<div class="lab-grade">
+<figure><img src="assets/lab/painel-pillow-640.webp" width="640" height="373" alt="Painel claro com três nuvens de pontos, verde, amarela e vermelha, e um ponto amarelo com anel escuro isolado à direita." loading="lazy"><figcaption>Pillow. <a href="lab/benchmark/painel-pillow.png" download>PNG</a></figcaption></figure>
+<figure><img src="assets/lab/painel-canvas-640.webp" width="640" height="373" alt="O mesmo painel desenhado pelo Canvas 2D, com a mesma disposição de pontos e o mesmo ponto isolado." loading="lazy"><figcaption>Canvas 2D no Chrome 159. <a href="lab/benchmark/painel-canvas.png" download>PNG</a></figcaption></figure>
+</div>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela 2" style="color:var(--ink);margin-top:2rem"><table><caption>Medidas feitas neste Mac, duas execuções de cada</caption>
+<thead><tr><th scope="col">Método</th><th scope="col">Bytes do PNG</th><th scope="col">Tempo de desenho</th><th scope="col">SHA-256 (início)</th><th scope="col">Repetiu?</th></tr></thead><tbody>
+<tr><th scope="row">Pillow, com amostragem dupla</th><td>82.561</td><td>118 a 124 ms</td><td><code>fbc07f60…</code></td><td>Sim, idêntico</td></tr>
+<tr><th scope="row">Canvas 2D (Chrome 159)</th><td>60.893</td><td>2 a 7 ms</td><td><code>27c04468…</code></td><td>Sim, idêntico, neste navegador</td></tr></tbody></table></div>
+<p class="aviso" style="margin-top:1.5rem;color:var(--ink)">Limites: os bytes dependem do codificador de PNG de cada ferramenta, então não comparam os métodos em si. Os pixels diferem entre os dois (suavização de borda diferente) e não testamos outro navegador nem outro computador. Código em <a href="lab/benchmark/painel.py">painel.py</a> e <a href="lab/benchmark/painel-canvas.html">painel-canvas.html</a>.</p>
+</div></section>
+
+<section id="metodos"><div class="wrap">
+<h2>Mapa de métodos</h2>
+<p class="intro">Lista curta, não completa. “Testado” quer dizer que rodamos aqui e há arquivo. “Só pesquisado” quer dizer que lemos a documentação oficial e não rodamos nada. As licenças vêm da página oficial do projeto ou do cartão do modelo; o detalhe e as fontes estão em <a href="lab/PESQUISA.md">lab/PESQUISA.md</a>.</p>
+<div class="filtros" role="group" aria-label="Filtrar métodos">
+<button class="btn2" type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+<button class="btn2" type="button" data-filtro="sem-modelo" aria-pressed="false">Sem modelo de imagem</button>
+<button class="btn2" type="button" data-filtro="com-modelo" aria-pressed="false">Com modelo de imagem</button>
+<button class="btn2" type="button" data-filtro="testado" aria-pressed="false">Testados</button>
+<button class="btn2" type="button" data-filtro="pesquisado" aria-pressed="false">Só pesquisados</button>
+</div>
+<p id="status-lab" class="sr" role="status" aria-live="polite"></p>
+<ul class="metodos">
+<li data-metodo data-grupo="sem-modelo" data-estado="testado"><h3>Pillow (ImageDraw)</h3><p><span class="estado testado">Testado</span>Licença MIT-CMU</p><p>Desenha raster por código. Usado nos dois testes desta página.</p><p><a href="https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html">Documentação</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="testado"><h3>Canvas 2D</h3><p><span class="estado testado">Testado</span>Padrão aberto da web</p><p>Desenha no navegador. Testado só no mini-benchmark do painel.</p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API">MDN</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>p5.js</h3><p><span class="estado ">Só pesquisado</span>LGPL-2.1</p><p>Criação por código com ruído e animação, sobre o Canvas.</p><p><a href="https://p5js.org/reference/">Referência</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>D3</h3><p><span class="estado ">Só pesquisado</span>ISC</p><p>Gráficos de dados e escalas. Serve para dados sintéticos bem identificados.</p><p><a href="https://d3js.org/what-is-d3">O que é o D3</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>Three.js, WebGPU e shaders</h3><p><span class="estado ">Só pesquisado</span>MIT</p><p>Cena 3D e efeitos na placa de vídeo, com alternativa em WebGL2.</p><p><a href="https://threejs.org/manual/pages/webgpurenderer">Manual</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>Blender com Python</h3><p><span class="estado ">Só pesquisado</span>Software GPL; licença do resultado não verificada</p><p>Cena 3D com câmera, materiais e render. Está instalado neste Mac (5.3.1), mas não foi rodado no laboratório.</p><p><a href="https://docs.blender.org/api/current/">API</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>Manim</h3><p><span class="estado ">Só pesquisado</span>MIT</p><p>Animações matemáticas por código.</p><p><a href="https://docs.manim.community/en/stable/">Documentação</a></p></li>
+<li data-metodo data-grupo="sem-modelo" data-estado="pesquisado"><h3>VTracer</h3><p><span class="estado ">Só pesquisado</span>MIT</p><p>Transforma raster em vetor por algoritmo, sem aprendizado. Só como categoria de comparação: não substitui o Unlimited-SVG e não foi rodado.</p><p><a href="https://github.com/visioncortex/vtracer">Projeto</a></p></li>
+<li data-metodo data-grupo="com-modelo" data-estado="testado"><h3>Modelo de imagem do ChatGPT</h3><p><span class="estado testado">Testado</span>Termos do serviço; direitos do resultado não verificados</p><p>Gerou a imagem desta página. Versão e semente não expostas.</p><p><a href="lab/originais/generative.png" download>PNG original</a></p></li>
+<li data-metodo data-grupo="com-modelo" data-estado="pesquisado"><h3>FLUX.2</h3><p><span class="estado ">Só pesquisado</span>dev: licença FLUX não comercial. klein 4B: Apache-2.0 (campos dos cartões no Hugging Face)</p><p>Família de geração e edição. Não rodamos.</p><p><a href="https://docs.bfl.ai/flux_2/flux2_overview">Documentação</a></p></li>
+<li data-metodo data-grupo="com-modelo" data-estado="pesquisado"><h3>Qwen-Image e Qwen-Image-2.1</h3><p><span class="estado ">Só pesquisado</span>Qwen-Image: Apache-2.0. 2.1: licença de pesquisa, só uso não comercial</p><p>Geração e edição de imagem com pesos abertos. A versão 2.1 vem com licença mais restrita que a primeira. Não rodamos.</p><p><a href="https://github.com/QwenLM/Qwen-Image-2.1">Projeto 2.1</a></p></li>
+<li data-metodo data-grupo="com-modelo" data-estado="pesquisado"><h3>ComfyUI com ControlNet</h3><p><span class="estado ">Só pesquisado</span>ComfyUI: GPL-3.0. ControlNet: Apache-2.0</p><p>Grafo de etapas que guarda parâmetros e semente, e guias de pose, profundidade e bordas. É um fluxo de trabalho, não um modelo. Não rodamos.</p><p><a href="https://docs.comfy.org/basic-concepts/workflow">Fluxo</a> · <a href="https://github.com/lllyasviel/ControlNet">ControlNet</a></p></li>
+<li data-metodo data-grupo="com-modelo" data-estado="bloqueado"><h3>Unlimited-SVG (Baidu)</h3><p><span class="estado bloqueado">Bloqueado</span>MIT</p><p>Redesenha uma imagem raster como SVG organizado. Ainda não rodou: veja a seção abaixo.</p><p><a href="https://github.com/baidu/Unlimited-SVG">Projeto</a></p></li>
+</ul>
+</div></section>
+
+<section id="onde-rodar"><div class="wrap">
+<h2>Onde rodar o que é pesado</h2>
+<p class="intro">O Mac deste projeto tem 8 GB e não roda modelos de imagem grandes. As opções gratuitas, com o que sabemos de cada uma:</p>
+<div class="dois">
+<div class="caixa" style="color:var(--ink);background:var(--white)"><span class="etiqueta">Colab gratuito</span><h3>Tentado e bloqueado hoje</h3><p>Em 2026-12-25 só a T4 e a TPU v5e-1 estavam liberadas, e a conexão com a GPU foi recusada por limite de uso da conta. Não repetimos, não compramos unidades e não trocamos de conta.</p></div>
+<div class="caixa" style="color:var(--ink);background:var(--white)"><span class="etiqueta">Kaggle Notebooks</span><h3>Alternativa educativa, não testada por nós</h3><p>Serve para pesquisa e comparações offline de aprendizado de máquina, com cota gratuita semanal. <strong>Não é um backend de produção</strong>: a política do Kaggle, que citamos mas não conferimos linha a linha, proíbe usar a plataforma como serviço de hospedagem, “compute farming” ou geração de imagens para terceiros. Fora disso, nos foi informado que as GPUs de notebook comum (T4 e P100) não têm BF16 nativo e que a L4 é restrita a competições; isso também não verificamos. Por isso nenhum teste do Unlimited-SVG rodou lá, e nenhum rodará sem uma GPU que comprove <code>torch.cuda.is_bf16_supported(including_emulation=False)</code> antes de baixar os 6,67 GB.</p></div>
+</div></div></section>
+
+<section id="unlimited" class="escura"><div class="wrap">
+<h2>Unlimited-SVG: ainda não rodou</h2>
+<div class="caixa">
+<p><span class="estado bloqueado">Pendente</span> <strong>Nenhuma imagem desta página é resultado do Unlimited-SVG.</strong> Não simulamos esse resultado com outro método.</p>
+<ul>
+<li><b>O que é:</b> modelo da Baidu que recebe uma imagem raster e a redesenha como SVG. Licença MIT.</li>
+<li><b>Versão pedida:</b> revisão <code>63a509cb38ff</code> do Hugging Face, com 6.672.547.088 bytes de pesos.</li>
+<li><b>Requisitos no guia oficial:</b> Linux x86-64, driver NVIDIA e GPU com BF16. O Mac M1 não serve.</li>
+<li><b>Tentativa 1, demonstração oficial no Hugging Face (ZeroGPU):</b> a imagem foi aceita e a execução falhou com “ZeroGPUIllegalDuration”: 240 s pedidos contra o limite da conta gratuita. Sem resultado. Não pagamos nem contornamos a cota.</li>
+<li><b>Tentativa 2, Colab gratuito (2026-12-25), parada:</b> só T4 e TPU aparecem no plano gratuito, e ao conectar a T4 o Colab respondeu que a conta atingiu o limite de uso de GPU. Nada rodou, nada foi comprado e a conta não foi trocada. Registro em <a href="lab/PESQUISA.md#unlimited-svg">lab/PESQUISA.md</a>.</li>
+</ul></div>
+</div></section>
+
+<section id="fontes"><div class="wrap">
+<h2>Fontes</h2>
+<ul style="max-width:46rem">
+<li>Brief, prompt, código, arquivos originais e medidas: pasta <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/tree/main/lab">lab/</a> do repositório.</li>
+<li>Pesquisa, com a separação entre testado e só pesquisado: <a href="lab/PESQUISA.md">lab/PESQUISA.md</a>.</li>
+<li><a href="https://betterimagesofai.org/about">Better Images of AI</a> e o <a href="https://blog.betterimagesofai.org/our-approach-to-generative-ai-in-better-images-of-ai/">post sobre IA generativa</a>: o projeto não usa IA generativa na biblioteca e não tem ligação com este laboratório.</li>
+<li><a href="index.html">Voltar ao site principal</a>.</li>
+</ul></div></section>
+</main>
+<footer><div class="wrap"><div><p><strong>Imagens melhores de IA</strong></p><p>Código sob MIT. Texto e ilustrações próprias sob CC BY 4.0. A imagem gerada por modelo não está coberta por essa licença: veja <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/LICENSE">LICENSE</a>.</p></div><div><p><a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/NORMAS.md">Normas</a> · <a href="glossario.html">Glossário</a></p></div><div><p>Atualizado em <time datetime="2026-12-25">2026-12-25</time>.</p></div></div></footer>
+<script src="lab.js"></script>
+</body></html>

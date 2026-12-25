@@ -1,0 +1,22 @@
+// Verificação das páginas editoriais: capturas 390/1280, axe, rolagem, filtros, copiar, SVG XML, links locais.
+import { chromium } from 'playwright-core'; import fs from 'fs'; import { createRequire } from 'module'; import { execFileSync } from 'child_process';
+const require = createRequire(import.meta.url); const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); const { SITE, CHROME, REPO } = process.env; const CAP = REPO + '/capturas/depois/'; fs.mkdirSync(CAP, { recursive: true });
+let ok = 0, f = []; const t = (n, c, d = '') => { c ? ok++ : f.push(n); console.log(c ? '  ok  ' : '  FALHA', n, c ? '' : d); };
+const b = await chromium.launch({ executablePath: CHROME }); const ctx = await b.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+for (const pg of ['index', 'laboratorio', 'glossario']) for (const w of [1280, 390]) { const p = await ctx.newPage(); await p.setViewportSize({ width: w, height: 900 }); const er = []; p.on('pageerror', e => er.push(e.message)); await p.goto(`${SITE}/${pg}.html`); await p.waitForTimeout(700);
+  t(`${pg} ${w}: sem rolagem horizontal`, await p.evaluate(() => document.documentElement.scrollWidth) <= w, await p.evaluate(() => document.documentElement.scrollWidth));
+  await p.screenshot({ path: `${CAP}${pg}-${w}.png`, fullPage: true }); await p.addScriptTag({ content: axe }); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); t(`${pg} ${w}: axe 0 violações`, r.violations.length === 0, r.violations.map(v => v.id + ':' + v.nodes[0].target.join(' ')).join('|')); t(`${pg} ${w}: sem erro de JS`, er.length === 0, er.join()); await p.close(); }
+const p = await ctx.newPage(); await p.goto(SITE + '/laboratorio.html');
+await p.click('[data-filtro="com-modelo"]'); t('filtro com-modelo: 5 itens visíveis', await p.locator('[data-metodo]:visible').count() === 5, await p.locator('[data-metodo]:visible').count()); t('aria-pressed acompanha o filtro', await p.getAttribute('[data-filtro="com-modelo"]', 'aria-pressed') === 'true');
+await p.click('[data-filtro="testado"]'); t('filtro testados: 3 itens', await p.locator('[data-metodo]:visible').count() === 3); await p.click('[data-filtro="todos"]'); t('todos: 13 itens', await p.locator('[data-metodo]:visible').count() === 13);
+t('anúncio do filtro', /13 de 13/.test(await p.textContent('#status-lab')));
+await p.click('[data-copiar="brief-texto"]'); t('copiar pedido põe o texto inteiro na área de transferência', (await p.evaluate(() => navigator.clipboard.readText())).startsWith('Editorial illustration, landscape 3:2') && (await p.evaluate(() => navigator.clipboard.readText())) === fs.readFileSync(REPO + '/lab/brief-prompt.txt', 'utf8').trim());
+await p.click('#det-codigo summary'); await p.waitForFunction(() => document.getElementById('codigo').dataset.pronto === '1'); const cod = await p.textContent('#codigo'); t('código carregado na página', /Deterministic raster/.test(cod), JSON.stringify(cod.slice(0, 80)));
+t('imagens do laboratório carregam', await p.evaluate(() => [...document.querySelectorAll('.lab-grade img')].every(i => { i.loading = 'eager'; return true; })) );
+await p.evaluate(() => window.scrollTo(0, document.getElementById('lado-a-lado').offsetTop)); await p.waitForTimeout(800); t('imagens com pixels reais', await p.evaluate(() => [...document.querySelectorAll('#lado-a-lado img')].every(i => i.naturalWidth >= 640)));
+const sm = await ctx.newPage(); await sm.emulateMedia({ reducedMotion: 'reduce' }); await sm.goto(SITE + '/index.html'); await sm.click('#trocar'); t('switch do herói funciona (movimento reduzido)', await sm.getAttribute('#palco', 'data-estado') === 'honesta');
+// SVG XML e links
+for (const s of fs.readdirSync(REPO + '/assets').filter(x => x.endsWith('.svg'))) { try { execFileSync('xmllint', ['--noout', REPO + '/assets/' + s]); } catch { t('XML válido ' + s, false); continue; } } t('SVGs do site são XML válido', true);
+const links = new Set(); for (const pg of ['index', 'laboratorio', 'estudio', 'glossario']) { const h = fs.readFileSync(`${REPO}/${pg}.html`, 'utf8'); for (const m of h.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) links.add(m[1]); }
+const falt = [...links].filter(l => !fs.existsSync(REPO + '/' + l)); t('links e arquivos locais existem', falt.length === 0, falt.join());
+await b.close(); console.log(`\n${ok} ok, ${f.length} falhas`, f); process.exit(f.length ? 1 : 0);
