@@ -22,4 +22,4 @@ Produto local-first deste projeto (não é do Better Images of AI e não tem ava
 - Cena de exemplo: esquemática, serve de fonte de controle; não é arte final.
 
 ## Teste
-`estudio/teste/e2e.mjs` (55 verificações no Chrome real: edição, trava, desfazer, persistência, ida e volta, SVG hostil, hash do PNG, pacote, adaptador, importação, comparação, axe, 390 px). Precisa de `playwright-core` e `axe-core`; variáveis no cabeçalho do arquivo.
+`estudio/teste/e2e.mjs` (verificações no Chrome real, incluindo bloqueio CSP do SVG hostil: edição, trava, desfazer, persistência, ida e volta, SVG hostil, hash do PNG, pacote, adaptador, importação, comparação, axe, 390 px). Precisa de `playwright-core` e `axe-core`; variáveis no cabeçalho do arquivo.

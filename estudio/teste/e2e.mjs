@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url); const axe = fs.readFileSync(requ
 const { SITE, BK, JOBS, CHROME, REPO } = process.env; const CAP = (process.env.CAP ? process.env.CAP + '/' : REPO + '/capturas/estudio/'); fs.mkdirSync(CAP, { recursive: true });
 let ok = 0, falhas = []; const t = (nome, cond, det = '') => { if (cond) { ok++; console.log('  ok  ', nome); } else { falhas.push(nome); console.log('  FALHA', nome, det); } };
 const b = await chromium.launch({ executablePath: CHROME }); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); await ctx.addInitScript({ content: axe }); const p = await ctx.newPage();
-const erros = []; p.on('pageerror', e => erros.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); let bloqueadosCSP = 0; p.on('console', m => { if (m.type() !== 'error') return; if (/Executing inline event handler violates/.test(m.text())) { bloqueadosCSP++; return; } erros.push(m.text()); }); // o SVG hostil do passo 8 traz onload/onclick: a CSP bloquear é o esperado
+const erros = []; p.on('pageerror', e => erros.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); let testandoSVGHostil = false, bloqueadosCSP = 0; p.on('console', m => { if (m.type() !== 'error') return; if (testandoSVGHostil && /Executing inline event handler violates/.test(m.text())) { bloqueadosCSP++; return; } erros.push(m.text()); });
 await p.goto(SITE + '/estudio.html'); await p.waitForSelector('#camadas li');
 const E = () => p.evaluate(() => JSON.parse(JSON.stringify({ sel: window.__estudio.sel, objs: window.__estudio.cena.objetos, v: window.__estudio.versoes.length })));
 const get = async id => (await E()).objs.find(o => o.id === id);
@@ -43,7 +43,7 @@ const hostil = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.
 <foreignObject width="100" height="100"><div xmlns="http://www.w3.org/1999/xhtml" onclick="window.pwned=3">x</div></foreignObject>
 <a xlink:href="javascript:window.pwned=4"><rect id="alvo" x="10" y="10" width="100" height="80" fill="url(#p)" onclick="window.pwned=5" onmouseover="window.pwned=6"/></a>
 <use xlink:href="http://evil.example/a.svg#x"/><image href="http://evil.example/i.png" width="10" height="10"/><rect id="ok1" x="150" y="20" width="60" height="60" fill="#ff0000" style="fill:#00ff00;background:url(http://evil.example/b)"/><animate attributeName="x" onbegin="window.pwned=7"/><circle cx="300" cy="100" r="30" fill="javascript:alert(1)"/></svg>`;
-fs.writeFileSync('/tmp/hostil.svg', hostil); await p.setInputFiles('#abrir', '/tmp/hostil.svg'); await p.waitForTimeout(300);
+fs.writeFileSync('/tmp/hostil.svg', hostil); testandoSVGHostil = true; await p.setInputFiles('#abrir', '/tmp/hostil.svg'); await p.waitForTimeout(300); testandoSVGHostil = false;
 const rel = await p.textContent('#relatorio'); const hs = await E();
 t('objetos seguros aproveitados', hs.objs.some(o => o.id === 'ok1') && hs.objs.some(o => o.id === 'alvo') && hs.objs.find(o => o.id === 'ok1').fill === '#00ff00'); t('nada de url() nas cores', hs.objs.every(o => !/url\(|javascript/i.test(o.fill + o.stroke)));
 t('relatório cita script, foreignObject, use, image', /script/.test(rel) && /foreignObject/.test(rel) && /use/.test(rel) && /image/.test(rel), rel);
@@ -100,6 +100,6 @@ console.log('15. axe e mobile'); const ax = await p.evaluate(() => axe.run(docum
 const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 844 }); await m.goto(SITE + '/estudio.html'); await m.waitForSelector('#camadas li'); t('sem rolagem horizontal em 390 px', await m.evaluate(() => document.documentElement.scrollWidth) <= 390, await m.evaluate(() => [...document.querySelectorAll('body *')].filter(n => n.getBoundingClientRect().right > 392).slice(0, 4).map(n => n.tagName + '#' + n.id + '.' + n.className + ':' + Math.round(n.getBoundingClientRect().right)).join(' ')));
 await m.screenshot({ path: CAP + 'estudio-390.png', fullPage: true }); const am = await m.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 390:', am.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 390 sem violações', am.violations.length === 0);
 const rm = await ctx.newPage(); await rm.emulateMedia({ reducedMotion: 'reduce' }); await rm.goto(SITE + '/estudio.html'); t('carrega com movimento reduzido', await rm.locator('#camadas li').count() > 0);
-console.log(`   (CSP bloqueou ${bloqueadosCSP} manipuladores inline do SVG hostil)`);
+t('CSP bloqueou manipuladores inline do SVG hostil', bloqueadosCSP > 0, String(bloqueadosCSP));
 t('sem erros de console/página', erros.length === 0, erros.slice(0, 3).join(' | '));
 await b.close(); console.log(`\n${ok} ok, ${falhas.length} falhas`, falhas); process.exit(falhas.length ? 1 : 0);
