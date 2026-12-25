@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url); const axe = fs.readFileSync(requ
 const { SITE, BK, JOBS, CHROME, REPO } = process.env; const CAP = (process.env.CAP ? process.env.CAP + '/' : REPO + '/capturas/estudio/'); fs.mkdirSync(CAP, { recursive: true });
 let ok = 0, falhas = []; const t = (nome, cond, det = '') => { if (cond) { ok++; console.log('  ok  ', nome); } else { falhas.push(nome); console.log('  FALHA', nome, det); } };
 const b = await chromium.launch({ executablePath: CHROME }); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); await ctx.addInitScript({ content: axe }); const p = await ctx.newPage();
-const erros = []; p.on('pageerror', e => erros.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
+const erros = []; p.on('pageerror', e => erros.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); let bloqueadosCSP = 0; p.on('console', m => { if (m.type() !== 'error') return; if (/Executing inline event handler violates/.test(m.text())) { bloqueadosCSP++; return; } erros.push(m.text()); }); // o SVG hostil do passo 8 traz onload/onclick: a CSP bloquear é o esperado
 await p.goto(SITE + '/estudio.html'); await p.waitForSelector('#camadas li');
 const E = () => p.evaluate(() => JSON.parse(JSON.stringify({ sel: window.__estudio.sel, objs: window.__estudio.cena.objetos, v: window.__estudio.versoes.length })));
 const get = async id => (await E()).objs.find(o => o.id === id);
@@ -100,5 +100,6 @@ console.log('15. axe e mobile'); const ax = await p.evaluate(() => axe.run(docum
 const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 844 }); await m.goto(SITE + '/estudio.html'); await m.waitForSelector('#camadas li'); t('sem rolagem horizontal em 390 px', await m.evaluate(() => document.documentElement.scrollWidth) <= 390, await m.evaluate(() => [...document.querySelectorAll('body *')].filter(n => n.getBoundingClientRect().right > 392).slice(0, 4).map(n => n.tagName + '#' + n.id + '.' + n.className + ':' + Math.round(n.getBoundingClientRect().right)).join(' ')));
 await m.screenshot({ path: CAP + 'estudio-390.png', fullPage: true }); const am = await m.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); console.log('   axe 390:', am.violations.map(v => `${v.id}(${v.nodes.length}) ${v.nodes[0].target.join(' ')}`).join(' | ') || '0 violações'); t('axe 390 sem violações', am.violations.length === 0);
 const rm = await ctx.newPage(); await rm.emulateMedia({ reducedMotion: 'reduce' }); await rm.goto(SITE + '/estudio.html'); t('carrega com movimento reduzido', await rm.locator('#camadas li').count() > 0);
+console.log(`   (CSP bloqueou ${bloqueadosCSP} manipuladores inline do SVG hostil)`);
 t('sem erros de console/página', erros.length === 0, erros.slice(0, 3).join(' | '));
 await b.close(); console.log(`\n${ok} ok, ${falhas.length} falhas`, falhas); process.exit(falhas.length ? 1 : 0);
