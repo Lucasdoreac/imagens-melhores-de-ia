@@ -18,7 +18,9 @@ t('imagens do laboratório carregam', await p.evaluate(() => [...document.queryS
 await p.evaluate(() => window.scrollTo(0, document.getElementById('lado-a-lado').offsetTop)); await p.waitForTimeout(800); t('imagens com pixels reais', await p.evaluate(() => [...document.querySelectorAll('#lado-a-lado img')].every(i => i.naturalWidth >= 640)));
 const sm = await ctx.newPage(); await sm.emulateMedia({ reducedMotion: 'reduce' }); await sm.goto(SITE + '/index.html'); await sm.click('#trocar'); t('switch do herói funciona (movimento reduzido)', await sm.getAttribute('#palco', 'data-estado') === 'honesta');
 // SVG XML e links
-for (const s of fs.readdirSync(REPO + '/assets').filter(x => x.endsWith('.svg'))) { try { execFileSync('xmllint', ['--noout', REPO + '/assets/' + s]); } catch { t('XML válido ' + s, false); continue; } } t('SVGs do site são XML válido', true);
+const svgs = fs.readdirSync(REPO + '/assets').filter(x => x.endsWith('.svg')); let svgRuins = [];
+for (const s of svgs) { const r = spawnSync('python3', ['-I', '-c', 'import sys,xml.etree.ElementTree as E;E.parse(sys.argv[1])', REPO + '/assets/' + s]); if (r.status !== 0) svgRuins.push(s); }
+t(`SVGs do site são XML válido (${svgs.length})`, svgs.length > 0 && svgRuins.length === 0, svgRuins.join());
 const links = new Set(); for (const pg of ['index', 'laboratorio', 'estudio', 'glossario']) { const h = fs.readFileSync(`${REPO}/${pg}.html`, 'utf8'); for (const m of h.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) links.add(m[1]); }
 const falt = [...links].filter(l => !fs.existsSync(REPO + '/' + l)); t('links e arquivos locais existem', falt.length === 0, falt.join());
 t('nenhuma requisição saiu do próprio domínio', externos.length === 0, externos.slice(0, 3).join());
