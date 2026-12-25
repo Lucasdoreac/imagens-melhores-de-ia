@@ -1,0 +1,158 @@
+[
+  {
+    "name": "cliche-hero",
+    "file": "assets/generativas/cliche-hero.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "7512e352d469ee195d681412a63792f31d557522dde6fad1525f6765163c5263",
+    "source_sheet_sha256": "61adade1ca2ae2e49c897c6e99730eb0b1a36e563fe43bff7274c92ce7153788",
+    "quadrant": 1,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-hero.svg"
+  },
+  {
+    "name": "cliche-robo",
+    "file": "assets/generativas/cliche-robo.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "e5a01cc2173465cb97e35df5f390f4a53f4dcbcdd105ea76d4b9f1838e755056",
+    "source_sheet_sha256": "61adade1ca2ae2e49c897c6e99730eb0b1a36e563fe43bff7274c92ce7153788",
+    "quadrant": 2,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-robo.svg"
+  },
+  {
+    "name": "cliche-cerebro",
+    "file": "assets/generativas/cliche-cerebro.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "e23eac143f6d9f16e9e77b856ad77b127227852783105784fa6288ed6ad8fcb1",
+    "source_sheet_sha256": "61adade1ca2ae2e49c897c6e99730eb0b1a36e563fe43bff7274c92ce7153788",
+    "quadrant": 3,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-cerebro.svg"
+  },
+  {
+    "name": "cliche-mao",
+    "file": "assets/generativas/cliche-mao.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "17eab05e0aded7d5038ba550335a75ba967e430efba2f602ed50cb25aeb095b0",
+    "source_sheet_sha256": "61adade1ca2ae2e49c897c6e99730eb0b1a36e563fe43bff7274c92ce7153788",
+    "quadrant": 4,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-mao.svg"
+  },
+  {
+    "name": "cliche-azul",
+    "file": "assets/generativas/cliche-azul.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "03598ba8475c757eca829897b22d663be5e783b28a136db7e203ce916d9342f9",
+    "source_sheet_sha256": "50af14804f5b29ab7dfbd86d07ca7d39739e3b31fe03691d709d59f2e5adb656",
+    "quadrant": 1,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-azul.svg"
+  },
+  {
+    "name": "cliche-terminator",
+    "file": "assets/generativas/cliche-terminator.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "9387d3e543097ac9fee5d4c663b499f83743ae52e0a9b3ce17204963865f4a72",
+    "source_sheet_sha256": "50af14804f5b29ab7dfbd86d07ca7d39739e3b31fe03691d709d59f2e5adb656",
+    "quadrant": 2,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cliche-terminator.svg"
+  },
+  {
+    "name": "honesta-hero",
+    "file": "assets/generativas/honesta-hero.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "8ec55a2d8f845992c505c88de70d8eeaff67a0c133cf15e0f7f9728be0ffc6b0",
+    "source_sheet_sha256": "50af14804f5b29ab7dfbd86d07ca7d39739e3b31fe03691d709d59f2e5adb656",
+    "quadrant": 3,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/honesta-hero.svg"
+  },
+  {
+    "name": "distribuicao",
+    "file": "assets/generativas/distribuicao.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "a21154684b67b7d1b1cbf08c010080f9187856299a7a0181185aca98cd824682",
+    "source_sheet_sha256": "50af14804f5b29ab7dfbd86d07ca7d39739e3b31fe03691d709d59f2e5adb656",
+    "quadrant": 4,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/distribuicao.svg"
+  },
+  {
+    "name": "anotando",
+    "file": "assets/generativas/anotando.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "3996e7e991bdbe2e777a8076ceaefe52a034b80fd26c7304362f8916fa76afc7",
+    "source_sheet_sha256": "684f60c3915df7a8028a43224901245f7ba6c76266f6cd8ce3c160073732be10",
+    "quadrant": 1,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/anotando.svg"
+  },
+  {
+    "name": "servidores",
+    "file": "assets/generativas/servidores.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "101e6426ec9037524721dd2f52febc4e34d9cab02d3acd381133c3d99d99388d",
+    "source_sheet_sha256": "684f60c3915df7a8028a43224901245f7ba6c76266f6cd8ce3c160073732be10",
+    "quadrant": 2,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/servidores.svg"
+  },
+  {
+    "name": "cadeia",
+    "file": "assets/generativas/cadeia.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "c9b81da7aed444ecdbda35fc2c79bfd80667681560805831499d05153741900e",
+    "source_sheet_sha256": "684f60c3915df7a8028a43224901245f7ba6c76266f6cd8ce3c160073732be10",
+    "quadrant": 3,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/cadeia.svg"
+  },
+  {
+    "name": "rebus",
+    "file": "assets/generativas/rebus.webp",
+    "dimensions": [
+      720,
+      539
+    ],
+    "sha256": "0076a217534376a2d95a6324abbcc796178d2a269b04c5f32ba971bf4494f5cc",
+    "source_sheet_sha256": "684f60c3915df7a8028a43224901245f7ba6c76266f6cd8ce3c160073732be10",
+    "quadrant": 4,
+    "source": "OpenAI ImageGen; synthetic illustration, not documentary photo",
+    "programmatic_reference": "assets/rebus.svg"
+  }
+]

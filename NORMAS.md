@@ -21,11 +21,11 @@ Limite: ferramenta automática pega só parte dos problemas. Falta teste com lei
 - **ISO/IEC 42001** (sistemas de gestão de IA) é apenas citada como referência. Este projeto **não** declara conformidade nem certificação com ela.
 
 ## Conteúdo e direitos
-- Texto próprio; resumos do Better Images of AI com crédito e link. Nenhuma imagem de IA generativa. Nenhuma imagem de terceiros.
+- Texto próprio; resumos do Better Images of AI com crédito e link. Imagens generativas rotuladas como sintéticas; originais SVG preservados. Nenhuma imagem de terceiros reutilizada.
 - Segurança: `gitleaks detect` antes do commit.
 
 ## Laboratório de métodos (2026-12-25)
-- Uso de IA declarado na página: assistente de IA escreveu código e texto (sob direção de lucasdoreac); um modelo de imagem gerou **uma** imagem, só em `laboratorio.html`, rotulada. O resto do site não usa imagem gerada.
+- Uso de IA declarado na página: assistente de IA escreveu código e texto (sob direção de lucasdoreac); um modelo de imagem gerou as 12 imagens únicas da página inicial e os resultados rotulados no laboratório/estúdio. Veja [prompts e manifesto](assets/generativas/PROMPTS.md).
 - Sem endosso: o Better Images of AI adota política contrária à IA generativa e não tem relação com o laboratório; a página diz isso.
 - Testes do laboratório: ver o registro de verificação no CHANGELOG.
 

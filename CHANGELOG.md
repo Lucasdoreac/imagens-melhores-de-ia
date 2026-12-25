@@ -1,3 +1,7 @@
+## 2026-12-25 — Galeria generativa
+
+- Releitura de 12 imagens únicas da página principal (13 ocorrências, incluindo reutilização do hero honesto), com WebP, texto alternativo e prompts auditáveis. SVGs originais preservados; política do projeto original diferenciada deste experimento.
+
 # Histórico de mudanças
 
 ## 2026-12-25

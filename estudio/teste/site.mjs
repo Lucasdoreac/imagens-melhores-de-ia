@@ -17,6 +17,16 @@ await p.click('#det-codigo summary'); await p.waitForFunction(() => document.get
 t('imagens do laboratório carregam', await p.evaluate(() => [...document.querySelectorAll('.lab-grade img')].every(i => { i.loading = 'eager'; return true; })) );
 await p.evaluate(() => window.scrollTo(0, document.getElementById('lado-a-lado').offsetTop)); await p.waitForTimeout(800); t('imagens com pixels reais', await p.evaluate(() => [...document.querySelectorAll('#lado-a-lado img')].every(i => i.naturalWidth >= 640)));
 const sm = await ctx.newPage(); await sm.emulateMedia({ reducedMotion: 'reduce' }); await sm.goto(SITE + '/index.html'); await sm.click('#trocar'); t('switch do herói funciona (movimento reduzido)', await sm.getAttribute('#palco', 'data-estado') === 'honesta');
+// Galeria generativa: todas as ocorrências, manifesto e dimensões reais.
+const galer = await sm.evaluate(async () => {
+ const imagens = [...document.querySelectorAll('main img')];
+ for (const i of imagens) { i.loading = 'eager'; await i.decode(); }
+ return imagens.map(i => ({src:i.getAttribute('src'),alt:i.alt,w:i.naturalWidth,h:i.naturalHeight}));
+});
+const manifesto = JSON.parse(fs.readFileSync(REPO + '/assets/generativas/manifest.json','utf8'));
+const urls = new Set(galer.map(i=>i.src));
+t('galeria: 13 ocorrências, 12 arquivos generativos decodificados', galer.length===13 && urls.size===12 && galer.every(i=>i.src.startsWith('assets/generativas/')&&i.alt&&i.w===720&&i.h===539));
+t('manifesto cobre cada imagem única e preserva fonte SVG', manifesto.length===12 && manifesto.every(i=>urls.has(i.file)&&fs.existsSync(REPO+'/'+i.programmatic_reference)));
 // SVG XML e links
 const svgs = fs.readdirSync(REPO + '/assets').filter(x => x.endsWith('.svg')); let svgRuins = [];
 for (const s of svgs) { const r = spawnSync('python3', ['-I', '-c', 'import sys,xml.etree.ElementTree as E;E.parse(sys.argv[1])', REPO + '/assets/' + s]); if (r.status !== 0) svgRuins.push(s); }
