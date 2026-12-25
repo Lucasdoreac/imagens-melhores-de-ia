@@ -125,17 +125,23 @@ export function sanitizarSVG(texto) {
   const idDe = (el, tipo) => { let i = el.getAttribute('id'); if (!i || !ID.test(i) || usados.has(i)) { do { i = `${tipo}-${++seq}`; } while (usados.has(i)); } usados.add(i); return i; };
   const num = (el, k, d = 0) => { const v = parseFloat(el.getAttribute(k)); return Number.isFinite(v) ? v : d; };
   const caixa = bboxCaminho;
-  const visita = (el, off) => {
+  const HER = ['fill', 'stroke', 'stroke-width', 'opacity', 'font-size'];
+  const visita = (el, off, H = {}) => {
     for (const f of el.children) {
       const tag = f.localName;
       if (!PERMITIDOS.has(tag)) { conta(tag); continue; }
       if (tag === 'title' || tag === 'desc' || tag === 'defs') continue;
       const o2 = tr(f, off);
-      if (tag === 'g' || tag === 'svg' || tag === 'a') { if (tag === 'a') conta('link (a): endereço removido, conteúdo mantido'); visita(f, o2); continue; }
+      const st0 = decl(f), H2 = { ...H }; for (const n of HER) { const v = st0[n] ?? f.getAttribute(n); if (v != null && v !== '') H2[n] = v; }
+      if (tag === 'g' || tag === 'svg' || tag === 'a') {
+        if (tag === 'a') conta('link (a): endereço removido, conteúdo mantido');
+        if (f.getAttribute('data-locked') === 'true') H2.travado = true;
+        const gid = f.getAttribute('id'); if (gid && ID.test(gid)) { H2.grupo = gid; if (!H.regiao) H2.regiao = gid; }
+        visita(f, o2, H2); continue; }
       if (tag === 'rect' && f.getAttribute('id') === 'fundo-cena') { fundo = cor(f.getAttribute('fill'), '#ffffff'); continue; }
       if (objetos.length >= 400) { rel.avisos.push('Limite de 400 objetos.'); return; }
-      const st = decl(f), g = n => st[n] ?? f.getAttribute(n);
-      const base = { visivel: true, travado: false, prompt: '', rx: 0, op: Math.max(0, Math.min(1, parseFloat(g('opacity') ?? 1) || 1)), sw: Math.max(0, parseFloat(g('stroke-width') || 0) || 0) };
+      const st = decl(f), g = n => st[n] ?? f.getAttribute(n) ?? H[n];
+      const base = { visivel: true, travado: f.getAttribute('data-locked') === 'true' || !!H.travado, grupo: H.grupo || '', regiao: H.regiao || '', prompt: '', rx: 0, op: Math.max(0, Math.min(1, parseFloat(g('opacity') ?? 1) || 1)), sw: Math.max(0, parseFloat(g('stroke-width') || 0) || 0) };
       let o = null;
       if (tag === 'rect') { const w = num(f, 'width'), h = num(f, 'height'); if (w > 0 && h > 0) o = { ...base, tipo: 'retangulo', x: o2[0] * num(f, 'x') + o2[2], y: o2[1] * num(f, 'y') + o2[3], w: w * o2[0], h: h * o2[1], rx: num(f, 'rx') * o2[0], fill: cor(g('fill'), '#000000'), stroke: cor(g('stroke'), 'none') }; }
       else if (tag === 'circle' || tag === 'ellipse') { const rx = tag === 'circle' ? num(f, 'r') : num(f, 'rx'), ry = tag === 'circle' ? rx : num(f, 'ry'); if (rx > 0 && ry > 0) o = { ...base, tipo: 'elipse', x: o2[0] * (num(f, 'cx') - rx) + o2[2], y: o2[1] * (num(f, 'cy') - ry) + o2[3], w: 2 * rx * o2[0], h: 2 * ry * o2[1], fill: cor(g('fill'), '#000000'), stroke: cor(g('stroke'), 'none') }; }
@@ -147,10 +153,10 @@ export function sanitizarSVG(texto) {
         const b = d && caixa(d);
         if (b && (b.width > 0 || b.height > 0)) o = { ...base, tipo: 'caminho', d, bx: b.x, by: b.y, bw: b.width || 1, bh: b.height || 1, x: o2[0] * b.x + o2[2], y: o2[1] * b.y + o2[3], w: (b.width || 1) * o2[0], h: (b.height || 1) * o2[1], fill: cor(g('fill'), tag === 'line' || tag === 'polyline' ? 'none' : '#000000'), stroke: cor(g('stroke'), 'none') };
       } else if (tag === 'text') { const t = (f.textContent || '').trim().slice(0, 200); const fs = parseFloat(g('font-size')) || 24; if (t) o = { ...base, tipo: 'texto', x: o2[0] * num(f, 'x') + o2[2], y: o2[1] * num(f, 'y') + o2[3], texto: t, fs: fs * o2[1], w: t.length * fs * o2[1] * .55, h: fs * o2[1], fill: cor(g('fill'), '#000000'), stroke: 'none' }; }
-      if (o) { o.id = idDe(f, tag); o.nome = o.id; objetos.push(o); } else rel.ignorados++;
+      if (o) { o.id = idDe(f, (H.grupo && !f.getAttribute('id') ? H.grupo + '-' : '') + tag); o.nome = o.id; objetos.push(o); } else rel.ignorados++;
     }
   };
-  visita(raiz, [1, 1, 0, 0]);
+  visita(raiz, [1, 1, 0, 0], {});
   for (const el of doc.querySelectorAll('*')) for (const at of el.attributes) if (/^on/i.test(at.name)) conta('evento ' + at.name);
   return { cena: { formato: 'imagens-melhores-de-ia/cena', versao: 1, largura: l, altura: a, fundo, promptGlobal: '', objetos }, rel };
 }

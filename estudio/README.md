@@ -10,6 +10,9 @@ Produto local-first deste projeto (não é do Better Images of AI e não tem ava
 - **Adaptador**: `estudio/adaptador/servidor.py` (biblioteca padrão, só 127.0.0.1, sem chaves) guarda jobs com estados reais (`aguardando`, `em-execucao`, `concluido`, `falhou`). **Ele não gera imagem**: um worker seu (diffusers/ControlNet, ComfyUI, Colab) pega o job e entrega o resultado (`servidor.py entregar`). Sem backend, o estúdio mostra “Backend não conectado” e o caminho é baixar o pacote e importar o resultado.
 - Importa resultados (PNG/JPG/WebP/SVG) com proveniência declarada (origem, modelo, versão, seed, pacote), SHA-256 e versionamento; compara duas versões lado a lado com mapa de diferença; nunca sobrescreve a fonte.
 
+## Prova real incluída
+`estudio/exemplos/prova-svg-first/` guarda, sem alteração, os arquivos do ciclo completo feito pelo Dot: SVG v1 e v2, renders PNG, imagem gerada por modelo a partir da referência da v2, prompt, `changes.json` e `PROOF.md`. O botão "Carregar a prova real" confere o SHA-256 de cada um, abre v1 e v2 como checkpoints, registra a imagem como versão "condicionada" com proveniência declarada e lista as diferenças lidas das cenas. A imagem gerada não é pixel a pixel; a etapa raster → SVG (Unlimited-SVG) continua pendente por falta de GPU.
+
 ## Limites (honestos)
 - Modelos de imagem são probabilísticos: seguem contornos e máscaras de forma aproximada. Nada aqui promete pixel a pixel.
 - Origem, modelo e parâmetros de um resultado importado são **declarados por quem importa**; o estúdio não os verifica.

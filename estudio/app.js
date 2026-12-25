@@ -175,6 +175,60 @@ $('#form-import').addEventListener('submit', async e => { e.preventDefault(); co
   E.versoes.push({ id, tipo, metodo: tipo === 'programatica' ? 'Imagem programática importada' : 'Resultado importado de um modelo; probabilístico, não é pixel a pixel da cena', quando: agora(), sha256: await sha256(buf), largura: bmp.width, altura: bmp.height, bytes: arq.size, meta });
   versoes(); salvar(); aviso(`Resultado importado e registrado (${bmp.width}×${bmp.height}). Declaração de modelo e parâmetros é sua; não é verificada.`); });
 
+// ---------- prova real (arquivos originais do Dot) ----------
+const PROVA = 'estudio/exemplos/prova-svg-first/';
+const PROVA_ARQ = [
+  ['scene-v1.svg', 'Fonte editável v1', '2fca43361e28aa7c12fc3ff965c8ff5704434929beb136064bd24edf6c6534b8'],
+  ['scene-v2.svg', 'Fonte editável v2 (editada por ID)', '705ef410e1f8b58be391c7ed2dd557a4201ad14183d251deb057d63130760d25'],
+  ['scene-v1.png', 'Render do SVG v1', 'd32d3de11592bfcd6d1eeba4048a149039832d2660621593e15611e474b24f26'],
+  ['scene-v2.png', 'Render do SVG v2 (referência da geração)', 'bc6aa5751a9b51f728a36cf03454be62686ab1e7639fcb6bd912b3c563d09ce1'],
+  ['scene-v2-generated.png', 'Resultado gerado por modelo de imagem (importado)', '13f7a0f757691b469963e8150bc802a80ef14fb4e9d967bae6e87ac1959705cc'],
+  ['changes.json', 'Edições e regiões travadas declaradas', 'e992a5ee1f3586ec1a47b384aa54837c452769a6663f76cd29d983e6feaa15e4'],
+  ['generation-prompt.txt', 'Prompt usado na geração', '7b26623d3f3d47e366ceb8dfb6255e85d9f79fdad729ad754d937b1491f836bf'],
+  ['PROOF.md', 'Relato do Dot', '9ba27b25ca2321ec58fd5e93a98142602d05f86ebab959c8f441a40502cb8723']];
+$('#prova-abrir').addEventListener('click', async () => {
+  const btn = $('#prova-abrir'); btn.disabled = true;
+  try {
+    const bufs = {}, linhas = []; let tudoOk = true;
+    for (const [n, papel, esperado] of PROVA_ARQ) {
+      const r = await fetch(PROVA + n); if (!r.ok) throw new Error('Não achei ' + n);
+      const b = await r.arrayBuffer(); bufs[n] = b; const h = await sha256(b), ok = h === esperado; tudoOk = tudoOk && ok;
+      linhas.push(`<tr><th scope="row">${esc(n)}</th><td>${esc(papel)}</td><td>${b.byteLength}</td><td><code>${esc(h)}</code></td><td>${ok ? 'confere' : '<strong>NÃO confere</strong>'}</td></tr>`);
+    }
+    $('#prova-tab').innerHTML = linhas.join(''); $('#prova-res').hidden = false;
+    if (!tudoOk) return aviso('Algum arquivo da prova não confere com o SHA-256 esperado. Não carreguei.');
+    const txt = n => new TextDecoder().decode(bufs[n]);
+    const r1 = sanitizarSVG(txt('scene-v1.svg')), r2 = sanitizarSVG(txt('scene-v2.svg'));
+    if (r1.erro || r2.erro) return aviso('SVG da prova recusado: ' + (r1.erro || r2.erro));
+    const ch = JSON.parse(txt('changes.json')), agora0 = agora();
+    const sha1 = await sha256(bufs['scene-v1.svg']), sha2 = await sha256(bufs['scene-v2.svg']);
+    // diferenças reais entre as duas cenas lidas
+    const m1 = new Map(r1.cena.objetos.map(o => [o.id, o])), campos = ['x', 'y', 'w', 'h', 'fill', 'stroke', 'sw', 'op', 'visivel'];
+    const mud = new Map();
+    for (const o of r2.cena.objetos) { const a = m1.get(o.id); if (!a) { mud.set(o.regiao || o.id, { ids: 1, campos: new Set(['novo']), trav: o.travado }); continue; }
+      const d = campos.filter(c => String(a[c]) !== String(o[c])); if (d.length) { const k = o.regiao && o.id.startsWith(o.grupo + '-') ? o.regiao : o.id, e = mud.get(k) || { ids: 0, campos: new Set(), trav: o.travado }; e.ids++; d.forEach(c => e.campos.add(c)); mud.set(k, e); } }
+    $('#prova-dif').innerHTML = [...mud].map(([k, e]) => `<tr><th scope="row"><code>${esc(k)}</code></th><td>${e.ids} objeto(s): ${esc([...e.campos].join(', '))}</td><td>${e.trav ? 'sim' : 'não'}</td></tr>`).join('') || '<tr><td colspan="3">Nenhuma diferença.</td></tr>';
+    const travDecl = (ch.locked || ch.travados || []).join(', ') || 'infrastructure, monitor';
+    const quebrou = [...mud].filter(([, e]) => e.trav).map(([k]) => k);
+    $('#prova-nota').textContent = `Regiões travadas declaradas em changes.json: ${travDecl}. ${quebrou.length ? 'ATENÇÃO: mudou algo travado: ' + quebrou.join(', ') + '.' : 'Nenhum objeto travado mudou entre v1 e v2 nas cenas lidas.'} Não é garantia de pixel a pixel na imagem gerada.`;
+    // estado: checkpoints v1 e v2, cena atual = v2
+    snap();
+    if (!E.checkpoints.some(c => c.sha256 === sha1)) E.checkpoints.push({ id: 'ck-prova-v1', nome: 'Prova real: SVG v1 (Dot)', quando: agora0, cena: clone(r1.cena), sha256: sha1 });
+    if (!E.checkpoints.some(c => c.sha256 === sha2)) E.checkpoints.push({ id: 'ck-prova-v2', nome: 'Prova real: SVG v2 (Dot)', quando: agora0, cena: clone(r2.cena), sha256: sha2 });
+    E.cena = r2.cena; E.sel = null;
+    const addV = async (id, tipo, metodo, nome, meta, shaFonte) => { const b = bufs[nome]; const sh = await sha256(b); if (E.versoes.some(v => v.sha256 === sh)) return;
+      const bmp = await createImageBitmap(new Blob([b], { type: 'image/png' })); await idbPut(id, new Blob([b], { type: 'image/png' }));
+      E.versoes.push({ id, tipo, metodo, quando: agora0, sha256: sh, largura: bmp.width, altura: bmp.height, bytes: b.byteLength, meta, shaFonte }); };
+    await addV('v-prova-v1', 'programatica', 'Render PNG da cena v1 (código, sem modelo)', 'scene-v1.png', { origem: 'Dot; arquivo original da prova real', declarado: true }, sha1);
+    await addV('v-prova-v2', 'programatica', 'Render PNG da cena v2 (código, sem modelo)', 'scene-v2.png', { origem: 'Dot; arquivo original da prova real', declarado: true }, sha2);
+    await addV('v-prova-gen', 'condicionada', 'Resultado importado de um modelo; probabilístico, não é pixel a pixel da cena', 'scene-v2-generated.png',
+      { origem: 'Dot, pelo ChatGPT', modelo: 'modelo de imagem do ChatGPT (nome exato não exposto)', versaoModelo: 'não exposta', seed: 'não exposta', parametros: 'referência: scene-v2.png; prompt: generation-prompt.txt', job: 'prova-real', declarado: true }, sha2);
+    tudo(); versoes(); salvar();
+    $('#cmp-a').value = 'v-prova-v1'; $('#cmp-b').value = 'v-prova-v2';
+    aviso(`Prova real carregada: v2 é a cena atual (${r2.cena.objetos.length} objetos), v1 e v2 são checkpoints, e 3 imagens entraram em Versões. Todos os SHA-256 conferem.`);
+  } catch (err) { aviso('Falha ao carregar a prova: ' + err.message); } finally { btn.disabled = false; }
+});
+
 // ---------- comparação ----------
 async function bitmapDe(ref) {
   const l = E.cena.largura, a = E.cena.altura;
