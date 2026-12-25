@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Layout controlado: pessoa, dados e infraestrutura">
+ <rect id="paper" width="960" height="640" fill="#f4e5c6"/>
+ <g id="infrastructure" data-locked="true">
+  <path d="M560 0H960V456L560 358Z" fill="#b8cbb8"/>
+  <g fill="#192b2a" stroke="#f4e5c6" stroke-width="3">
+   <path d="M579 150l68-15v260l-68 15z"/><path d="M655 127l68-15v292l-68 15z"/><path d="M731 104l68-15v322l-68 15z"/><path d="M807 81l68-15v355l-68 15z"/>
+  </g>
+  <g fill="#e2ad36">
+   <circle cx="628" cy="180" r="5"/><circle cx="628" cy="235" r="5"/><circle cx="628" cy="290" r="5"/>
+   <circle cx="704" cy="157" r="5"/><circle cx="704" cy="212" r="5"/><circle cx="704" cy="267" r="5"/>
+   <circle cx="780" cy="134" r="5"/><circle cx="780" cy="189" r="5"/><circle cx="780" cy="244" r="5"/>
+   <circle cx="856" cy="111" r="5"/><circle cx="856" cy="166" r="5"/><circle cx="856" cy="221" r="5"/>
+  </g>
+  <path d="M932 -5v87q0 32-23 51v130q0 30 23 49v144" fill="none" stroke="#227c78" stroke-width="23"/>
+ </g>
+ <g id="data-panel" transform="translate(35 40)">
+  <rect width="390" height="190" rx="7" fill="#ffeac3" stroke="#192b2a" stroke-width="5"/>
+  <g id="data-samples" fill="#227c78"><circle cx="48" cy="46" r="8"/><circle cx="70" cy="76" r="8"/><circle cx="96" cy="39" r="8"/><circle cx="119" cy="66" r="8"/><circle cx="151" cy="44" r="8"/><circle cx="174" cy="83" r="8"/></g>
+  <g fill="#bb4938"><circle cx="79" cy="147" r="8"/><circle cx="112" cy="130" r="8"/><circle cx="145" cy="160" r="8"/><circle cx="173" cy="124" r="8"/><circle cx="195" cy="151" r="8"/></g>
+  <g fill="#e2ad36"><circle cx="259" cy="45" r="8"/><circle cx="290" cy="67" r="8"/><circle cx="323" cy="48" r="8"/><circle cx="340" cy="83" r="8"/><circle cx="274" cy="101" r="8"/></g>
+  <circle id="uncertain" cx="268" cy="150" r="14" fill="#ffeac3" stroke="#bb4938" stroke-width="6"/><circle cx="268" cy="150" r="6" fill="#192b2a"/>
+ </g>
+ <path id="desk" d="M0 458l467-54 493 81v155H0z" fill="#227c78" stroke="#192b2a" stroke-width="5"/>
+ <g id="monitor" data-locked="true">
+  <path d="M430 241l360-23 27 234-365 35z" fill="#192b2a" stroke="#f4e5c6" stroke-width="5"/>
+  <path d="M447 258l328-22 24 200-330 33z" fill="#ffeac3"/>
+  <path d="M461 282l306-20 4 21-308 22z" fill="#69a59b"/>
+  <g fill="#e0d0af" stroke="#192b2a" stroke-width="2"><rect x="481" y="314" width="80" height="95"/><rect x="578" y="307" width="80" height="95"/><rect x="675" y="300" width="80" height="95" fill="#e2ad36"/></g>
+  <g fill="#192b2a"><path d="M500 355l40-25-9 44z"/><path d="M594 349l40-29-9 44z"/><path d="M691 342l40-27-9 44z"/></g>
+  <g stroke="#227c78" stroke-width="4" fill="none"><path d="M515 387l7 7 13-14"/><path d="M612 380l7 7 13-14"/></g>
+  <rect x="708" y="368" width="18" height="18" fill="none" stroke="#192b2a" stroke-width="3"/>
+  <path d="M593 474l44-4 8 43 42 8-100 10-32-12 36-8z" fill="#192b2a"/>
+ </g>
+ <g id="annotator" transform="translate(0 0)">
+  <path id="chair" d="M51 640V440l54-63 128 8 83 92 29 163" fill="#192b2a"/>
+  <path id="sweater" d="M130 640V465l61-83 100 1 74 67 37 190Z" fill="#bb4938" stroke="#192b2a" stroke-width="5"/>
+  <path d="M229 356l49-15 17 48-27 36-49-37z" fill="#b8754c" stroke="#192b2a" stroke-width="3"/>
+  <path d="M202 249l57-30 53 22 15 45 20 20-23 9-4 40-40 23-52-33-26-49z" fill="#b8754c" stroke="#192b2a" stroke-width="4"/>
+  <path d="M195 303q-33-44 0-80 32-34 76-21 39 7 47 46-26-14-42-11-18 26-47 38l-14 50z" fill="#192b2a"/>
+  <circle cx="197" cy="219" r="26" fill="#192b2a"/><circle cx="223" cy="204" r="26" fill="#192b2a"/>
+  <path d="M304 282l14 3 M323 329l-13 1" stroke="#192b2a" stroke-width="4"/><circle cx="312" cy="291" r="3" fill="#192b2a"/>
+  <path id="sleeve" d="M304 418l50 11 48 53 46-62 17 16-41 94-36 11-65-65z" fill="#bb4938" stroke="#192b2a" stroke-width="4"/>
+  <path d="M441 429l19-36 12-10 10 3-7 21 19-3-8 20-23 20z" fill="#b8754c" stroke="#192b2a" stroke-width="3"/>
+ </g>
+ <g id="cup"><rect x="840" y="513" width="50" height="63" rx="10" fill="#e2ad36" stroke="#192b2a" stroke-width="4"/><ellipse cx="865" cy="515" rx="23" ry="8" fill="#604332"/><path d="M891 527q25-4 21 17-3 15-22 11" stroke="#e2ad36" stroke-width="9" fill="none"/></g>
+</svg>

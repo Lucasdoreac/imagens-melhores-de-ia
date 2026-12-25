@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio SVG · Imagens melhores de IA</title>
+<meta name="description" content="Estúdio local de direção visual: edite uma cena em SVG, gere o pacote de controle para um modelo de imagem, compare e importe os resultados com proveniência.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="estudio/estudio.css">
+</head>
+<body>
+<a class="skip" href="#principal">Ir para o conteúdo</a>
+<header class="top"><div class="wrap">
+<a class="marca" href="index.html">Imagens melhores de IA</a>
+<nav aria-label="Seções"><ul><li><a href="index.html">Site</a></li><li><a href="laboratorio.html">Laboratório</a></li><li><a href="#pacote-sec">Pacote de controle</a></li><li><a href="#backend-sec">Backend</a></li><li><a href="#versoes-sec">Versões</a></li><li><a href="#unlimited-sec">Unlimited-SVG</a></li></ul></nav></div></header>
+<main id="principal"><div class="wrap" style="padding-block:2rem 4rem">
+<h1 style="font-size:clamp(2.2rem,6vw,4.4rem)">Estúdio SVG</h1>
+<p class="lead" style="max-width:46rem">O SVG é a fonte editável: você mexe em objetos, cores e camadas, e a cena vira, a cada passo, a estrutura que guia um modelo de imagem. O que o modelo devolve entra aqui como versão, ao lado da fonte, com a origem registrada. Nada some e a fonte nunca é sobrescrita.</p>
+<p class="aviso" style="max-width:60rem"><strong>Como o ciclo funciona:</strong> 1) editar a cena; 2) gerar o pacote de controle (SVG, render, contornos, máscaras, prompts); 3) um backend do usuário gera a imagem, ou você exporta o pacote e importa o resultado depois; 4) comparar e ajustar; 5) voltar ao passo 1. Modelos de imagem são probabilísticos: seguem a estrutura de forma aproximada, nunca pixel a pixel. Este estúdio é um produto deste projeto; o Better Images of AI não tem relação com ele nem o endossa. Seus dados ficam neste navegador.</p>
+<p id="aviso" class="sr" role="status" aria-live="polite"></p>
+
+<div class="barra" role="toolbar" aria-label="Arquivo e histórico">
+<span class="btn2 arq">Abrir SVG ou projeto<input id="abrir" type="file" accept=".svg,image/svg+xml,.json,application/json" aria-label="Abrir SVG ou projeto JSON"></span>
+<button class="btn2" type="button" id="exp-svg">Exportar SVG</button>
+<button class="btn2" type="button" id="exp-png">Exportar PNG</button>
+<button class="btn2" type="button" id="exp-json">Exportar projeto (JSON)</button>
+<button class="btn2" type="button" id="desfazer" disabled>Desfazer</button>
+<button class="btn2" type="button" id="refazer" disabled>Refazer</button>
+<button class="btn2" type="button" id="nova">Cena de exemplo</button>
+</div>
+<p id="relatorio" role="status"></p>
+
+<div class="estudio">
+<section class="painel" aria-labelledby="h-cam"><h2 id="h-cam">Camadas</h2><p class="nota">De cima (frente) para baixo.</p><ul id="camadas"></ul></section>
+<section class="cena-col" aria-label="Cena">
+<div id="palco" tabindex="0" role="group" aria-label="Cena. Clique para selecionar e arrastar. Com o foco aqui, as setas movem o objeto selecionado; Shift move de 10 em 10."><div id="preview"></div><svg id="overlay" aria-hidden="true"></svg></div>
+<p class="nota">Prévia reativa. Alça no canto inferior direito redimensiona. Objetos travados não se movem.</p>
+<div class="painel" style="margin-top:1rem"><label class="campo" for="promptGlobal">Prompt global (vai no pacote de controle)</label><textarea id="promptGlobal" rows="3"></textarea></div>
+</section>
+<section class="painel" aria-labelledby="h-pro"><h2 id="h-pro">Objeto</h2>
+<p id="sem-sel" class="nota">Selecione um objeto na cena ou na lista.</p>
+<form id="props" hidden>
+<p id="p-trava" class="aviso" hidden>Travado: só nome e prompt mudam.</p>
+<label for="p-id">ID estável</label><input id="p-id" name="id" readonly>
+<label for="p-nome">Nome</label><input id="p-nome" name="nome" type="text">
+<div class="linha"><div><label for="p-x">x</label><input id="p-x" name="x" type="number" step="1"></div><div><label for="p-y">y</label><input id="p-y" name="y" type="number" step="1"></div><div><label for="p-w">Largura</label><input id="p-w" name="w" type="number" step="1" min="1"></div><div><label for="p-h">Altura</label><input id="p-h" name="h" type="number" step="1" min="1"></div></div>
+<div class="linha"><div><label for="p-fill">Preenchimento</label><input id="p-fill" name="fill" type="color"></div><div><label for="p-stroke">Contorno</label><input id="p-stroke" name="stroke" type="color"></div></div>
+<button type="button" class="mini" id="sem-fill" style="margin-top:.4rem">Sem preenchimento</button>
+<label for="p-sw">Espessura do contorno</label><input id="p-sw" name="sw" type="number" step="1" min="0">
+<div id="p-texto" hidden><label for="p-tx">Texto vetorial</label><input id="p-tx" name="texto" type="text" maxlength="200"><label for="p-fs">Tamanho da letra</label><input id="p-fs" name="fs" type="number" min="4" step="1"></div>
+<label for="p-prompt">Prompt desta camada</label><textarea id="p-prompt" name="prompt" rows="3"></textarea>
+</form></section>
+</div>
+
+<div class="secoes">
+<section class="painel" aria-labelledby="h-pal"><h2 id="h-pal">Paleta</h2><p class="nota">Troque uma cor em todos os objetos não travados.</p><ul id="paleta"></ul></section>
+<section class="painel" id="versoes-sec" aria-labelledby="h-ver"><h2 id="h-ver">Versões e checkpoints</h2>
+<div class="barra"><label class="campo" for="ck-nome" style="margin:0">Nome</label><input id="ck-nome" type="text" style="max-width:14rem"><button class="btn2" type="button" id="ck-criar">Criar checkpoint</button><button class="btn2" type="button" id="render-local">Gerar PNG local desta cena</button></div>
+<p class="nota" id="hash-local"></p><ul id="versoes"></ul></section>
+
+<section class="painel larga" id="pacote-sec" aria-labelledby="h-pk"><h2 id="h-pk">Pacote de controle</h2>
+<p class="nota">Gera, a partir da cena atual: fonte SVG, render PNG, mapa de contornos (feito do vetor, não estimado), máscaras por objeto e das regiões editáveis, prompts e hashes. Em modelos como o ControlNet, o mapa de contornos serve de entrada de bordas; em modelos de edição por referência, o render serve de imagem de referência. Docs: <a href="https://huggingface.co/docs/diffusers/en/using-diffusers/controlnet">Diffusers, ControlNet</a> e <a href="https://docs.bfl.ai/flux_2/flux2_image_editing">FLUX.2, edição por imagem</a>.</p>
+<div class="linha" style="display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));max-width:44rem">
+<div><label class="campo" for="metodo">Método</label><select id="metodo"><option value="condicionada">Condicionada pela cena (contornos)</option><option value="referencia">Por imagem de referência (edição)</option><option value="somente-prompt">Só por prompt</option></select></div>
+<div><label class="campo" for="p-seed">Seed</label><input id="p-seed" type="number" disabled></div>
+<div><label class="campo" for="p-forca">Força (0 a 1)</label><input id="p-forca" type="number" step="0.05" min="0" max="1" disabled></div></div>
+<p class="nota" id="par-nota"></p>
+<div class="barra" style="margin-top:.8rem"><button class="btn2" type="button" id="pacote">Gerar pacote</button><button class="btn2" type="button" id="baixar-pacote" disabled>Baixar pacote (.zip)</button></div>
+<div id="pacote-res" hidden><p class="nota">Pacote <code id="pacote-id"></code>. Arquivos:</p><div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela 1"><table class="pk"><thead><tr><th scope="col">Arquivo</th><th scope="col">Bytes</th><th scope="col">SHA-256 (início)</th></tr></thead><tbody id="pacote-lista"></tbody></table></div></div></section>
+
+<section class="painel" id="backend-sec" aria-labelledby="h-bk"><h2 id="h-bk">Backend de geração (do usuário)</h2>
+<p class="nota">Sem chave no navegador. O estúdio só fala com um endereço que você controla (seu computador, um Colab com túnel seu ou seu servidor). O adaptador de referência está em <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/tree/main/estudio/adaptador">estudio/adaptador</a>.</p>
+<label class="campo" for="backend-url">Endereço do adaptador</label><input id="backend-url" type="url" placeholder="http://127.0.0.1:8793">
+<div class="barra" style="margin-top:.6rem"><button class="btn2" type="button" id="conectar">Conectar</button><button class="btn2" type="button" id="enviar-job" disabled>Enviar job</button></div>
+<p class="estado-bk" id="backend-estado" role="status">Backend não conectado.</p><p class="nota" id="job-estado" role="status"></p>
+<p class="nota">Sem backend, o fluxo real é: baixar o pacote, rodar o modelo onde você quiser e importar o resultado ao lado.</p></section>
+
+<section class="painel larga" id="prova-sec" aria-labelledby="h-prova"><h2 id="h-prova">Prova real: SVG v1 → v2 → imagem gerada</h2>
+<p class="nota">Arquivos originais, sem alteração, produzidos pelo Dot (agente de IA) no ciclo completo deste estúdio: cena SVG v1, edição por ID (<code>data-panel</code>, <code>sweater</code>, <code>sleeve</code>) em v2, <code>infrastructure</code> e <code>monitor</code> travados, e um resultado gerado por um modelo de imagem do ChatGPT a partir do PNG da v2 e do prompt. A imagem gerada é <strong>probabilística: não garante pixel a pixel</strong>. Isto <strong>não é</strong> o Unlimited-SVG: a etapa raster → SVG segue pendente por falta de GPU compatível.</p>
+<div class="barra"><button class="btn2" type="button" id="prova-abrir">Carregar a prova real no estúdio</button><a class="btn2" href="estudio/exemplos/prova-svg-first/PROOF.md">PROOF.md</a><a class="btn2" href="estudio/exemplos/prova-svg-first/changes.json">changes.json</a><a class="btn2" href="estudio/exemplos/prova-svg-first/generation-prompt.txt">generation-prompt.txt</a></div>
+<div id="prova-res" hidden>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Arquivos da prova real com SHA-256"><table><caption>Arquivos originais e SHA-256 conferido no seu navegador</caption><thead><tr><th scope="col">Arquivo</th><th scope="col">Papel</th><th scope="col">Bytes</th><th scope="col">SHA-256</th><th scope="col">Conferência</th></tr></thead><tbody id="prova-tab"></tbody></table></div>
+<h3>Diferenças v1 → v2, lidas das próprias cenas</h3><div class="tabela-rolavel" tabindex="0" role="region" aria-label="Objetos que mudaram entre v1 e v2"><table><thead><tr><th scope="col">ID</th><th scope="col">Mudou</th><th scope="col">Travado</th></tr></thead><tbody id="prova-dif"></tbody></table></div>
+<p class="nota" id="prova-nota"></p>
+<div class="cmp"><figure style="margin:0"><img src="assets/prova/scene-v1-1200.webp" width="1200" height="800" alt="Cena v1: técnica de dados sentada à mesa com monitor, painel de dados à esquerda, suéter vermelho e racks ao fundo."><figcaption>v1 (render do SVG)</figcaption></figure><figure style="margin:0"><img src="assets/prova/scene-v2-1200.webp" width="1200" height="800" alt="Cena v2: mesma cena com o painel de dados movido para a direita e suéter verde-azulado."><figcaption>v2 (render do SVG editado)</figcaption></figure><figure style="margin:0"><img src="assets/prova/scene-v2-generated-1200.webp" width="1200" height="800" alt="Imagem gerada por modelo a partir da v2: cena em ilustração com suéter verde-azulado, painel, racks, monitor e caneca amarela."><figcaption>Gerada pelo modelo (probabilística)</figcaption></figure></div>
+<p class="nota">As miniaturas WebP são cópias reduzidas; os PNG originais estão em <code>estudio/exemplos/prova-svg-first/</code>.</p>
+</div></section>
+<section class="painel" aria-labelledby="h-imp"><h2 id="h-imp">Importar resultado de fora</h2>
+<form id="form-import">
+<label class="campo" for="imp-arq">Arquivo (PNG, JPG, WebP ou SVG)</label><input id="imp-arq" name="arquivo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+<label class="campo" for="imp-tipo">Tipo</label><select id="imp-tipo" name="tipo"><option value="condicionada">Gerada condicionada pela cena</option><option value="somente-prompt">Gerada só por prompt</option><option value="programatica">Programática (sem modelo)</option><option value="svg-importado">SVG redesenhado (ex.: Unlimited-SVG)</option></select>
+<label class="campo" for="imp-origem">Origem</label><input id="imp-origem" name="origem" type="text" placeholder="ex.: ChatGPT, ComfyUI local, Colab">
+<label class="campo" for="imp-modelo">Modelo</label><input id="imp-modelo" name="modelo" type="text"><label class="campo" for="imp-vm">Versão do modelo (se souber)</label><input id="imp-vm" name="versaoModelo" type="text">
+<label class="campo" for="imp-seed">Seed (se existir)</label><input id="imp-seed" name="seed" type="text"><label class="campo" for="imp-par">Parâmetros ou observações</label><input id="imp-par" name="parametros" type="text">
+<label class="campo" for="imp-job">Pacote de origem</label><select id="imp-job" name="job"></select>
+<button class="btn2" type="submit" style="margin-top:.8rem">Importar e registrar</button></form>
+<p class="nota">A origem, o modelo e os parâmetros são o que você declara; o estúdio não os verifica. O arquivo recebe um SHA-256 e a fonte não é alterada.</p></section>
+
+<section class="painel larga" aria-labelledby="h-cmp"><h2 id="h-cmp">Comparar versões</h2>
+<div class="barra"><div><label class="campo" for="cmp-a">A</label><select id="cmp-a"></select></div><div><label class="campo" for="cmp-b">B</label><select id="cmp-b"></select></div><button class="btn2" type="button" id="comparar">Comparar</button></div>
+<div id="cmp-area" hidden><div class="cmp"><figure style="margin:0"><canvas id="cv-a" role="img" aria-label="Versão A"></canvas><figcaption>A</figcaption></figure><figure style="margin:0"><canvas id="cv-b" role="img" aria-label="Versão B"></canvas><figcaption>B</figcaption></figure><figure style="margin:0"><canvas id="cv-d" role="img" aria-label="Mapa de diferença entre A e B: verde igual, vermelho diferente"></canvas><figcaption>Diferença</figcaption></figure></div>
+<label class="campo" for="cmp-op">Transparência de B</label><input id="cmp-op" type="range" min="0" max="100" value="100" style="max-width:20rem"></div>
+<p id="cmp-res" role="status"></p></section>
+
+<section class="painel larga" id="unlimited-sec" aria-labelledby="h-un"><h2 id="h-un">Etapa opcional: redesenho raster → SVG com o Unlimited-SVG</h2>
+<p><span class="estado bloqueado">Não executado</span> O modelo oficial (Baidu, MIT) redesenha uma imagem como SVG organizado, mas exige Linux x86-64 com GPU NVIDIA que suporte BF16. A demonstração oficial negou a execução por limite da conta gratuita e o Colab gratuito recusou a GPU por limite de uso (2026-12-25). Kaggle é só alternativa educativa de pesquisa, não serviço de geração (ver o <a href="laboratorio.html#onde-rodar">laboratório</a>). Esta página não troca o modelo por outra ferramenta. Se você rodar o modelo, importe o SVG em “Importar resultado de fora” com o tipo “SVG redesenhado”: ele passa pelo sanitizador, vira uma versão e pode ser aberto como cena nova, com camadas editáveis. Nada vira vetor sozinho aqui.</p>
+<p class="nota">Detalhes e registro de tentativas: <a href="lab/PESQUISA.md">lab/PESQUISA.md</a>.</p></section>
+</div></div></main>
+<footer><div class="wrap"><div><p><strong>Imagens melhores de IA</strong></p><p>Código MIT. Este estúdio não envia nada para fora sem você pedir.</p></div><div><p><a href="laboratorio.html">Laboratório de métodos</a> · <a href="index.html">Site</a></p></div></div></footer>
+<script type="module" src="estudio/app.js"></script>
+</body></html>

@@ -1,0 +1,6 @@
+# Prova de direção SVG-first — 25/12/2026
+1. scene-v1.svg: estrutura editável com IDs semânticos, versão inicial. Sweater e sleeve tijolo (#bb4938), data-panel translate(35 40). Render deterministic scene-v1.png.
+2. scene-v2.svg: editada por XML, muda data-panel para translate(105 26) scale(0.88) e sweater/sleeve para #227c78. Monitor e infrastructure (camadas travadas) mantidos no SVG. changes.json registra hashes e alterações, scene-v2.png render real. Essa etapa é controle programático, não é a arte final Unlimited SVG.
+3. scene-v2-generated.png: resultado real de modelo de imagem ChatGPT com scene-v2.png como referência de imagem e generation-prompt.txt como instrução. Versão/seed não expostos. Visualmente confirmou suéter teal, painel superior movido, 4 racks, tubo, 3 cartões, dois vistos e uma caixa vazia, caneca amarela, um trabalhador. Acabamento de impressão e figura humana refinados. O modelo alterou contornos/posição de detalhes pequenos; não houve lock pixel-perfect. O SVG original continua íntegro.
+4. Unlimited-SVG raster→SVG para editar a arte resultante é uma etapa distinta ainda não executada com êxito: demo Free recusou duração de GPU. Não declarar loop de vetor final completo. 
+Imagens inventadas, sem estatísticas reais/documentação fotográfica. Não injetar imagens sintéticas como fatos.

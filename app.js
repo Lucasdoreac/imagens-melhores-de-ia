@@ -2,8 +2,8 @@ const botao=document.getElementById('trocar');
 const palco=document.getElementById('palco');
 const leg=document.getElementById('leg');
 const textos={
- cliche:'Imagem de banco de fotos para “inteligência artificial”: cérebro brilhante, mãos quase se tocando, fundo azul. Cada marca vermelha aponta uma mentira.',
- honesta:'A mesma ideia, sem mentira: pessoas que marcam exemplos, os exemplos viram dados e o modelo calcula a resposta mais provável.'};
+ cliche:'Ilustração generativa de um clichê de “inteligência artificial”: cérebro brilhante, mãos quase se tocando, fundo azul. Cada marca vermelha aponta uma mentira.',
+ honesta:'Releitura generativa: pessoas marcam exemplos, que viram dados para o cálculo de probabilidades. Cena sintética, não documental.'};
 botao.addEventListener('click',()=>{
  const honesta=palco.dataset.estado!=='honesta';
  palco.dataset.estado=honesta?'honesta':'cliche';

@@ -1,0 +1,33 @@
+name: testes
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Espaços em branco e tamanho dos arquivos
+        run: |
+          git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+      - name: Testes no Chrome do runner (offline, servidores em 127.0.0.1)
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          test -x "$CHROME" || { echo "Chrome não encontrado no runner"; exit 1; }
+          "$CHROME" --version
+          bash estudio/teste/ci.sh

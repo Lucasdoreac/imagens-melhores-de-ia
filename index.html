@@ -2,9 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imagens melhores de IA</title>
-<meta name="description" content="Por que as imagens mais comuns de inteligência artificial enganam, o que muda com imagens melhores e ilustrações próprias feitas por código. Projeto em português, inspirado no Better Images of AI.">
+<meta name="description" content="Por que as imagens mais comuns de inteligência artificial enganam, o que muda com imagens melhores e ilustrações geradas por IA e versões programáticas. Projeto em português, inspirado no Better Images of AI.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
 <header class="top"><div class="wrap">
 <a class="marca" href="#topo">Imagens melhores de IA</a>
 <nav aria-label="Seções"><ul>
-<li><a href="#enganam">Por que enganam</a></li><li><a href="#principios">Princípios</a></li><li><a href="#galeria">Galeria</a></li><li><a href="#contribuir">Contribuir</a></li><li><a href="#generativa">IA generativa</a></li><li><a href="glossario.html">Glossário</a></li>
+<li><a href="#enganam">Por que enganam</a></li><li><a href="#principios">Princípios</a></li><li><a href="#galeria">Galeria</a></li><li><a href="#contribuir">Contribuir</a></li><li><a href="#generativa">IA generativa</a></li><li><a href="estudio.html">Estúdio</a></li><li><a href="laboratorio.html">Laboratório</a></li><li><a href="glossario.html">Glossário</a></li>
 </ul></nav></div></header>
 <main id="principal">
 <div class="hero" id="topo"><div class="wrap hero-grid">
@@ -23,13 +24,13 @@
 </div>
 <div>
 <div class="palco" id="palco" data-estado="cliche">
-<img id="img-cliche" src="assets/cliche-hero.svg" alt="Imagem comum de IA: cérebro azul brilhante, duas mãos quase se tocando e fundo azul escuro cheio de pontos de luz.">
-<img id="img-honesta" src="assets/honesta-hero.svg" alt="Ilustração própria: pessoas marcando exemplos com lápis, uma grade de exemplos com acertos e erros, e uma curva estatística." hidden>
-<div class="b" style="left:36%;top:12%;width:32%;height:44%" aria-hidden="true"><span>cérebro: IA não tem</span></div>
-<div class="b" style="left:12%;top:62%;width:76%;height:30%" aria-hidden="true"><span>mãos: ninguém se toca</span></div>
+<img id="img-cliche" src="assets/generativas/cliche-hero.webp" alt="Imagem comum de IA: cérebro azul brilhante, duas mãos quase se tocando e fundo azul escuro cheio de pontos de luz." width="720" height="539" fetchpriority="high" decoding="async">
+<img id="img-honesta" src="assets/generativas/honesta-hero.webp" alt="Ilustração própria: pessoas marcando exemplos com lápis, uma grade de exemplos com acertos e erros, e uma curva estatística." hidden width="720" height="539" fetchpriority="low" decoding="async">
+<div class="b" style="left:30%;top:8%;width:40%;height:40%" aria-hidden="true"><span>cérebro: IA não tem</span></div>
+<div class="b" style="left:4%;top:48%;width:92%;height:38%" aria-hidden="true"><span>mãos: ninguém se toca</span></div>
 <div class="b" style="left:1%;top:1%;width:98%;height:97%;border-width:2px;border-style:dashed" aria-hidden="true"><span style="top:auto;bottom:-3px;left:-2px">fundo azul: não informa nada</span></div>
 </div>
-<p class="legenda" id="leg" aria-live="polite">Imagem de banco de fotos para “inteligência artificial”: cérebro brilhante, mãos quase se tocando, fundo azul. Cada marca vermelha aponta uma mentira.</p>
+<p class="legenda" id="leg" aria-live="polite">Ilustração generativa de um clichê de “inteligência artificial”: cérebro brilhante, mãos quase se tocando, fundo azul. Cada marca vermelha aponta uma mentira.</p>
 </div>
 </div></div>
 
@@ -37,13 +38,13 @@
 <h2>Por que as imagens comuns enganam</h2>
 <p class="intro">Imagem ensina. Quem só vê robôs aprende que IA é um ser que pensa, que está quase pronto e que pode se virar contra nós. A pesquisa citada no fim da página diz que essas figuras também reforçam estereótipos, em especial a de que IA é branca. Cinco repetições, uma por uma:</p>
 <ul class="cliches">
-<li><img src="assets/cliche-robo.svg" alt="Robô prateado de rosto liso e olhos azuis." width="400" height="300"><h3>Robô humanoide</h3><p class="engana">O que engana</p><p>Quase nenhuma IA tem corpo. A maioria é um programa que roda em servidores. Mostrar um robô sugere que há alguém ali dentro, com vontade própria, e some com as pessoas que treinam, corrigem e usam o sistema.</p></li>
-<li><img src="assets/cliche-cerebro.svg" alt="Cérebro desenhado com circuitos luminosos." width="400" height="300"><h3>Cérebro brilhante</h3><p class="engana">O que engana</p><p>Um modelo de IA faz contas com números. Não é um cérebro, não sente e não entende como uma pessoa. O brilho sugere uma mente em ação e esconde que o resultado vem de estatística sobre exemplos.</p></li>
-<li><img src="assets/cliche-mao.svg" alt="Mão metálica e mão humana estendidas, quase se tocando." width="400" height="300"><h3>Mão de robô</h3><p class="engana">O que engana</p><p>A cena copia a pintura da criação de Adão e coloca a máquina no lugar de quem cria. Isso insinua que a IA é um ser vivo que nasce da humanidade e quase a alcança. Ela é uma ferramenta feita por gente, com escolhas de empresas.</p></li>
-<li><img src="assets/cliche-azul.svg" alt="Fundo azul escuro com zeros e uns brilhando." width="400" height="300"><h3>Fundo azul com números</h3><p class="engana">O que engana</p><p>Azul, circuitos e zeros e uns viraram o sinal de “tecnologia”. Não dizem o que o sistema faz, com quais dados nem para quem. Pedem que a pessoa confie sem entender.</p></li>
-<li><img src="assets/cliche-terminator.svg" alt="Crânio de metal com um olho vermelho aceso." width="400" height="300"><h3>Esqueleto de olho vermelho</h3><p class="engana">O que engana</p><p>Vem do cinema. Cria medo de uma máquina que se revolta, e esse medo ocupa o lugar de perguntas reais: quem usa, com que dado, quem responde pelo erro, quem sofre com ele.</p></li>
+<li><img src="assets/generativas/cliche-robo.webp" alt="Robô prateado de rosto liso e olhos azuis." width="720" height="539" loading="lazy" decoding="async"><h3>Robô humanoide</h3><p class="engana">O que engana</p><p>Quase nenhuma IA tem corpo. A maioria é um programa que roda em servidores. Mostrar um robô sugere que há alguém ali dentro, com vontade própria, e some com as pessoas que treinam, corrigem e usam o sistema.</p></li>
+<li><img src="assets/generativas/cliche-cerebro.webp" alt="Cérebro desenhado com circuitos luminosos." width="720" height="539" loading="lazy" decoding="async"><h3>Cérebro brilhante</h3><p class="engana">O que engana</p><p>Um modelo de IA faz contas com números. Não é um cérebro, não sente e não entende como uma pessoa. O brilho sugere uma mente em ação e esconde que o resultado vem de estatística sobre exemplos.</p></li>
+<li><img src="assets/generativas/cliche-mao.webp" alt="Mão metálica e mão humana estendidas, quase se tocando." width="720" height="539" loading="lazy" decoding="async"><h3>Mão de robô</h3><p class="engana">O que engana</p><p>A cena copia a pintura da criação de Adão e coloca a máquina no lugar de quem cria. Isso insinua que a IA é um ser vivo que nasce da humanidade e quase a alcança. Ela é uma ferramenta feita por gente, com escolhas de empresas.</p></li>
+<li><img src="assets/generativas/cliche-azul.webp" alt="Fundo azul escuro com zeros e uns brilhando." width="720" height="539" loading="lazy" decoding="async"><h3>Fundo azul com números</h3><p class="engana">O que engana</p><p>Azul, circuitos e zeros e uns viraram o sinal de “tecnologia”. Não dizem o que o sistema faz, com quais dados nem para quem. Pedem que a pessoa confie sem entender.</p></li>
+<li><img src="assets/generativas/cliche-terminator.webp" alt="Crânio de metal com um olho vermelho aceso." width="720" height="539" loading="lazy" decoding="async"><h3>Esqueleto de olho vermelho</h3><p class="engana">O que engana</p><p>Vem do cinema. Cria medo de uma máquina que se revolta, e esse medo ocupa o lugar de perguntas reais: quem usa, com que dado, quem responde pelo erro, quem sofre com ele.</p></li>
 </ul>
-<p class="aviso" style="margin-top:2.5rem">Os cinco desenhos acima são nossos, feitos por código, só para mostrar o padrão. Não copiamos nenhuma foto de banco de imagens.</p>
+<p class="aviso" style="margin-top:2.5rem">As cinco imagens acima foram geradas por IA para reproduzir criticamente esses clichês; não são fotos de banco de imagens nem evidências sobre como a tecnologia funciona.</p>
 </div></section>
 
 <section id="principios" class="escura"><div class="wrap">
@@ -63,15 +64,15 @@
 </div></section>
 
 <section id="galeria"><div class="wrap">
-<h2>Galeria: ilustrações nossas, feitas por código</h2>
-<p class="intro">Seis peças em SVG, geradas por <a href="scripts/gerar_ilustracoes.py">um script Python</a> que está no repositório. Nenhuma saiu de gerador de imagem. Cada uma tem texto alternativo e uma legenda que diz o que mostra.</p>
+<h2>Galeria: outras formas de representar IA</h2>
+<p class="intro">Seis releituras generativas das nossas ilustrações programáticas. São cenas sintéticas, não fotografias documentais nem dados reais. Para comparar os métodos, consulte os <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/assets/generativas/PROMPTS.md">prompts e versões SVG originais</a> e o <a href="laboratorio.html">laboratório</a>.</p>
 <div class="galeria">
-<figure class="larga"><img src="assets/honesta-hero.svg" alt="Três blocos: pessoas com lápis, grade de exemplos marcados e uma curva estatística." width="800" height="500"><figcaption><b>De gente para estatística.</b> Pessoas marcam exemplos (verde: certo; vermelho: errado). O modelo aprende a resposta mais provável sobre esses exemplos. Cada seta é um passo em que alguém decidiu algo.</figcaption></figure>
-<figure><img src="assets/distribuicao.svg" alt="Curva em sino com pontos agrupados e a resposta mais provável marcada." width="800" height="440"><figcaption><b>Distribuição.</b> Um modelo de linguagem escolhe, entre muitas respostas, a mais provável. A caixa lista o que não existe dentro dele: pessoa, vontade, cérebro, consciência.</figcaption></figure>
-<figure><img src="assets/anotando.svg" alt="Quatro fotos de animais com caixas e etiquetas; abaixo, quatro pessoas em mesas." width="800" height="430"><figcaption><b>Pessoas anotando.</b> Cada caixa e etiqueta foi posta por alguém. Quando a pessoa erra ou fica em dúvida, o modelo herda isso.</figcaption></figure>
-<figure><img src="assets/servidores.svg" alt="Três servidores, um raio e uma gota d'água." width="800" height="450"><figcaption><b>Servidores, água e energia.</b> Treinar e usar modelos gasta eletricidade e, em muitos centros de dados, água para esfriar as máquinas. Isso acontece em prédios reais, perto de pessoas reais.</figcaption></figure>
-<figure><img src="assets/cadeia.svg" alt="Cinco pessoas ligadas em fila: coletar, anotar, treinar, revisar e usar." width="800" height="430"><figcaption><b>Cadeia de trabalho.</b> Entre os dados e a resposta há etapas feitas por gente. Parte dela é mal paga e quase nunca aparece.</figcaption></figure>
-<figure class="larga"><img src="assets/rebus.svg" alt="Três quadros em pontos âmbar: robô riscado, grade com marcas e curva em sino." width="800" height="392"><figcaption><b>Rébus em três quadros.</b> Usamos o método de grade 15×15 do projeto CAO: um conceito por quadro, a frase fora da imagem. Lê-se: não é um robô, é trabalho anotado, vira estatística.</figcaption></figure>
+<figure class="larga"><img src="assets/generativas/honesta-hero.webp" alt="Pessoas à mesa anotam cartões de animais com marcas de acerto e erro; uma curva representa a distribuição." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>De gente para estatística.</b> Pessoas marcam exemplos (verde: certo; vermelho: errado). O modelo aprende a resposta mais provável sobre esses exemplos. O processo envolve escolhas humanas e cálculo estatístico.</figcaption></figure>
+<figure><img src="assets/generativas/distribuicao.webp" alt="Curva em sino com pontos agrupados e a resposta mais provável marcada." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>Distribuição.</b> Um modelo de linguagem calcula probabilidades entre possíveis continuações. A curva é conceitual, não uma medição real; não representa pessoa, vontade, cérebro ou consciência.</figcaption></figure>
+<figure><img src="assets/generativas/anotando.webp" alt="Quatro fotos de animais com caixas e etiquetas; abaixo, quatro pessoas em mesas." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>Pessoas anotando.</b> Cada caixa e etiqueta foi posta por alguém. Quando a pessoa erra ou fica em dúvida, o modelo herda isso.</figcaption></figure>
+<figure><img src="assets/generativas/servidores.webp" alt="Técnica em um corredor de servidores, com tubulação de água e medidor simbólico de energia." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>Servidores, água e energia.</b> Treinar e usar modelos gasta eletricidade e, em muitos centros de dados, água para esfriar as máquinas. Isso acontece em prédios reais, perto de pessoas reais.</figcaption></figure>
+<figure><img src="assets/generativas/cadeia.webp" alt="Cinco pessoas ligadas em fila: coletar, anotar, treinar, revisar e usar." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>Cadeia de trabalho.</b> Entre os dados e a resposta há etapas feitas por gente. Parte dela é mal paga e quase nunca aparece.</figcaption></figure>
+<figure class="larga"><img src="assets/generativas/rebus.webp" alt="Três quadros em pontos âmbar: robô riscado, grade com marcas e curva em sino." width="720" height="539" loading="lazy" decoding="async"><figcaption><b>Rébus em três quadros.</b> Releitura visual do método de grade 15×15 do projeto CAO, sem afirmar que esta versão sintética reproduz a grade exata: um conceito por quadro, a frase fora da imagem. Lê-se: não é um robô, é trabalho anotado, vira estatística.</figcaption></figure>
 </div>
 <div class="caixa" style="margin-top:3rem"><h3>E as imagens da biblioteca deles?</h3>
 <p>A biblioteca do Better Images of AI reúne imagens sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, com o crédito exato no cartão de cada uma. Esta versão <strong>não reproduz nenhuma delas</strong>: não conferimos a licença imagem por imagem, e a regra é só usar quando isso estiver feito. Veja a coleção no <a href="https://betterimagesofai.org/images">site oficial</a>.</p></div>
@@ -81,16 +82,16 @@
 <h2>Como contribuir</h2>
 <div class="dois" style="margin-top:2rem">
 <div class="caixa"><h3>Com o projeto original</h3><p>O Better Images of AI aceita imagens, patrocínio de artistas, avaliação de imagens novas, ajuda no site e divulgação. Fale com eles pelo <a href="https://betterimagesofai.org/about">site oficial</a>.</p></div>
-<div class="caixa"><h3>Com esta versão em português</h3><ul><li>Proponha uma ilustração nova por <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/CONTRIBUTING.md">issue ou pull request</a>.</li><li>Corrija texto, tradução de glossário ou problema de acessibilidade.</li><li>Toda ilustração precisa de texto alternativo e de legenda.</li><li>Nada de imagem gerada por IA generativa.</li></ul></div>
+<div class="caixa"><h3>Com esta versão em português</h3><ul><li>Proponha uma ilustração nova por <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/CONTRIBUTING.md">issue ou pull request</a>.</li><li>Corrija texto, tradução de glossário ou problema de acessibilidade.</li><li>Toda ilustração precisa de texto alternativo e de legenda.</li><li>Toda imagem generativa deve ser rotulada, acompanhada do prompt e verificável quanto à procedência.</li></ul></div>
 </div></div></section>
 
 <section id="generativa"><div class="wrap">
-<h2>Por que este site não usa imagens geradas por IA</h2>
-<p class="intro">Seguimos a política que o Better Images of AI publicou em <time datetime="2026-06-27">27 de junho de 2026</time>, no post “Our Approach to Generative AI”. O que entendemos dela, em resumo:</p>
+<h2>O projeto original e nosso experimento generativo</h2>
+<p class="intro">A política do projeto independente Better Images of AI foi publicada em <time datetime="2026-06-27">27 de junho de 2026</time>, no post “Our Approach to Generative AI”. O que entendemos dela, em resumo:</p>
 <details open><summary>O que a política diz</summary><p>O projeto não aceita nem apoia imagens geradas por IA na biblioteca, nem uso de IA generativa para escrever, ter ideias ou editar posts, nem para fazer descrições e textos alternativos. A regra padrão é não usar. Casos específicos podem ser discutidos em comunidade, se combinarem com os valores do projeto.</p></details>
 <details><summary>Por quê, nas palavras deles (resumido)</summary><p>Eles põem cuidado, intenção, empatia, respeito, equidade, acessibilidade e sustentabilidade na frente de produtividade e rapidez. Dizem que não veem esses valores no desenvolvimento atual de IA generativa. Dizem também que automatizar tarefas “chatas” tira tempo de olhar detalhe e de pensar, e isso enfraquece o pensamento crítico sobre IA.</p></details>
 <details><summary>Eles já erraram, e disseram</summary><p>O projeto conta que já usou IA generativa, achando que o Adobe Firefly tinha sido treinado com material autorizado. Depois descobriu que não e mudou a política. Essa honestidade é parte do argumento.</p></details>
-<details><summary>O que isso muda aqui</summary><p>Todas as ilustrações são código escrito por nós. O texto também. Se um dia houver exceção, ela será escrita no <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/CHANGELOG.md">histórico de mudanças</a>. Tradução automática do texto deles não foi usada: pedimos autorização para traduzir o texto oficial (ver <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/RASCUNHO-CONTATO.md">rascunho de contato</a>, ainda não enviado).</p></details>
+<details><summary>O que isso muda aqui</summary><p>Esta versão independente experimenta deliberadamente imagens generativas: todas as imagens exibidas na página principal foram produzidas por um modelo de imagem; os SVGs anteriores permanecem no repositório como referência de comparação. Não são imagens da biblioteca do Better Images of AI, nem seguem a política dele sobre geração. A procedência e os prompts estão no <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/assets/generativas/PROMPTS.md">registro de geração</a>, e o <a href="laboratorio.html">laboratório de métodos</a> mantém a comparação entre imagens feitas por programa e por modelo. A geração não prova que as cenas ou os números sejam reais. Tradução automática do texto oficial deles não foi usada.</p></details>
 </div></section>
 
 <section id="fontes" class="escura"><div class="wrap">
@@ -103,9 +104,9 @@
 </ul></div></section>
 </main>
 <footer><div class="wrap">
-<div><p><strong>Imagens melhores de IA</strong></p><p>Código sob licença MIT. Texto e ilustrações sob CC BY 4.0.</p></div>
+<div><p><strong>Imagens melhores de IA</strong></p><p>Código MIT; texto e ilustrações programáticas CC BY 4.0. Imagens generativas: consulte a procedência.</p></div>
 <div><p><a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/NORMAS.md">Normas seguidas e como foram verificadas</a></p><p><a href="glossario.html">Glossário</a> · <a href="https://github.com/Lucasdoreac/imagens-melhores-de-ia/blob/main/CHANGELOG.md">Histórico</a></p></div>
-<div><p>Atualizado em <time datetime="2026-12-19">2026-12-19</time>.</p></div>
+<div><p>Atualizado em <time datetime="2026-12-25">2026-12-25</time>.</p></div>
 </div></footer>
 <script src="app.js"></script>
 </body></html>

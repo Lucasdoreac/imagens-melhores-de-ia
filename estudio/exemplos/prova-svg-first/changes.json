@@ -1,0 +1,27 @@
+{
+  "source": "scene-v1.svg",
+  "revision": "scene-v2.svg",
+  "edits": [
+    {
+      "id": "data-panel",
+      "transform_before": "translate(35 40)",
+      "transform_after": "translate(105 26) scale(0.88)"
+    },
+    {
+      "id": "sweater",
+      "fill_before": "#bb4938",
+      "fill_after": "#227c78"
+    },
+    {
+      "id": "sleeve",
+      "fill_before": "#bb4938",
+      "fill_after": "#227c78"
+    }
+  ],
+  "locked": [
+    "infrastructure",
+    "monitor"
+  ],
+  "scene-v1.svg_sha256": "2fca43361e28aa7c12fc3ff965c8ff5704434929beb136064bd24edf6c6534b8",
+  "scene-v2.svg_sha256": "705ef410e1f8b58be391c7ed2dd557a4201ad14183d251deb057d63130760d25"
+}

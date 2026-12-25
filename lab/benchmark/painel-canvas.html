@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="1200" height="700"></canvas>
+<script>
+// Mesmo painel de pontos sintéticos, desenhado com Canvas 2D (sem modelo de imagem).
+fetch('pontos.json').then(r=>r.json()).then(D=>{
+ const t0=performance.now(), c=document.getElementById('c'), g=c.getContext('2d');
+ g.fillStyle='#ffeac3';g.fillRect(0,0,D.largura,D.altura);
+ g.strokeStyle='#192b2a';g.lineWidth=6;g.strokeRect(6,6,D.largura-12,D.altura-12);
+ for(const [x,y,cor,r] of D.pontos){g.fillStyle=cor;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+ const [x,y]=D.incerto;g.fillStyle='#e2ad36';g.strokeStyle='#192b2a';g.lineWidth=5;g.beginPath();g.arc(x,y,16,0,7);g.fill();g.stroke();
+ g.fillStyle='#192b2a';g.beginPath();g.arc(x,y,5,0,7);g.fill();
+ document.title='pronto';window.__ms=Math.round(performance.now()-t0);window.__png=c.toDataURL('image/png');
+});
+</script>

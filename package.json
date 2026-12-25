@@ -1,0 +1,8 @@
+{
+  "name": "imagens-melhores-de-ia-testes",
+  "private": true,
+  "description": "Só dependências de teste (navegador real e axe). O site não usa npm.",
+  "type": "module",
+  "scripts": { "test": "bash estudio/teste/ci.sh" },
+  "devDependencies": { "axe-core": "4.14.1", "playwright-core": "1.66.1" }
+}

@@ -3,7 +3,11 @@ Licenças deste repositório
 1. Código (index.html, glossario.html, style.css, app.js, scripts/): licença MIT.
 2. Texto e ilustrações próprias (assets/*.svg e conteúdo escrito): Creative Commons Atribuição 4.0 Internacional (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode.pt
    Atribuição sugerida: "Imagens melhores de IA / lucasdoreac / CC BY 4.0".
-3. Não cobre: marcas e textos do Better Images of AI, citados com crédito e link.
+3. Laboratório de métodos (pasta lab/ e assets/lab/):
+   - lab/originais/generative.png e as versões em assets/lab/generative-*.webp foram geradas por modelo de imagem (ChatGPT). NÃO estão sob a CC BY 4.0 deste projeto: a situação de direitos de imagens geradas não foi verificada. Uso experimental, rotulado.
+   - Código do laboratório: MIT. Imagem do programa Pillow: CC BY 4.0.
+4. Galeria generativa (assets/generativas/): imagens sintéticas geradas por OpenAI ImageGen, uso experimental rotulado; não declaramos cobertura CC BY 4.0 para estas imagens. Prompts e hashes constam no manifesto e no registro de geração.
+5. Não cobre: marcas e textos do Better Images of AI, citados com crédito e link.
 
 ---------------------------------------------------------------
 MIT License
