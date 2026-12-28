@@ -1,11 +1,11 @@
 ## 2026-12-25 — Galeria generativa
 
-- 12 imagens sintéticas geradas por modelo na página principal (13 ocorrências, pois o hero honesto se repete): seis releituras de ilustrações programáticas e seis imagens de clichês, incluindo o hero. Arquivos WebP, texto alternativo e prompts auditáveis; SVGs originais preservados.
+- 12 imagens sintéticas geradas por modelo na página principal (13 ocorrências, pois a imagem honesta de abertura se repete): seis releituras de ilustrações programáticas e seis imagens de clichês, incluindo a imagem de capa. Arquivos WebP, texto alternativo e prompts auditáveis; SVGs originais preservados.
 
 # Histórico de mudanças
 
 ## 2026-12-28 — Aviso do laboratório
-- Corrigida a descrição: são 12 imagens sintéticas geradas por modelo, seis releituras e seis imagens de clichês, incluindo o hero. Nenhuma imagem nova foi gerada nesta atualização; os SVGs originais seguem preservados, e o Better Images of AI não tem vínculo nem endossa o laboratório.
+- Corrigida a classificação da galeria: são 12 imagens sintéticas geradas por modelo, seis releituras de ilustrações programáticas e seis imagens de clichês, incluindo a imagem de capa. Nenhuma imagem nova foi gerada nesta atualização; os SVGs originais seguem preservados, e o Better Images of AI não tem vínculo nem endossa o laboratório.
 
 
 ## 2026-12-25
