@@ -16,9 +16,64 @@ const obj = id => E.cena.objetos.find(o => o.id === id);
 const hexOk = c => /^#[0-9a-fA-F]{6}$/.test(c);
 
 // ---------- persistência (cena em localStorage; imagens em IndexedDB) ----------
-const idb = () => new Promise((ok, no) => { const r = indexedDB.open('estudio-imagens-melhores', 1); r.onupgradeneeded = () => r.result.createObjectStore('imgs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const idbPut = async (k, blob) => { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('imgs', 'readwrite'); t.objectStore('imgs').put(blob, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); };
-const idbGet = async k => { const d = await idb(); return new Promise((ok, no) => { const r = d.transaction('imgs').objectStore('imgs').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
+const imgMem = new Map(), imgMemOnly = new Set();
+const idsProvaCanonica = new Set(['v-prova-v1', 'v-prova-v2', 'v-prova-gen']);
+const avisoPersistencia = id => !imgMemOnly.has(id) ? '' : idsProvaCanonica.has(id)
+  ? ' Disponível só nesta sessão; após recarregar, a prova original poderá ser reidratada e verificada novamente.'
+  : ' Disponível só nesta sessão; após recarregar, esta imagem importada ficará indisponível porque não há fonte canônica local para reidratá-la.';
+const erroIDB = (req, etapa) => {
+  let err = null;
+  try { err = req?.error || null; } catch { /* request.error pode lançar antes de concluir */ }
+  return err || new Error(`IndexedDB indisponível (${etapa}).`);
+};
+const idb = () => new Promise((ok, no) => {
+  let r, settled = false;
+  const falhou = err => { if (settled) return; settled = true; no(err || new Error('IndexedDB indisponível (abertura).')); };
+  try { r = indexedDB.open('estudio-imagens-melhores', 1); }
+  catch (er) { falhou(er); return; }
+  r.onupgradeneeded = () => {
+    try { if (!r.result.objectStoreNames.contains('imgs')) r.result.createObjectStore('imgs'); }
+    catch (er) { try { r.transaction?.abort(); } catch {} }
+  };
+  r.onsuccess = () => {
+    if (settled) { try { r.result.close(); } catch {} return; }
+    settled = true; ok(r.result);
+  };
+  r.onerror = () => { if (!settled) falhou(erroIDB(r, 'abertura')); };
+  r.onblocked = () => falhou(new Error('A abertura do IndexedDB foi bloqueada por outra conexão.'));
+});
+const idbPut = async (k, blob) => {
+  imgMem.set(k, blob);
+  let d;
+  try { d = await idb(); } catch { imgMemOnly.add(k); return false; }
+  return new Promise(resolve => {
+    let t, r, requestOk = false, settled = false;
+    const falhou = () => { if (settled) return; settled = true; imgMemOnly.add(k); try { d.close(); } catch {} resolve(false); };
+    try { t = d.transaction('imgs', 'readwrite'); r = t.objectStore('imgs').put(blob, k); }
+    catch { falhou(); return; }
+    r.onsuccess = () => { requestOk = true; };
+    r.onerror = falhou;
+    t.oncomplete = () => { if (settled) return; settled = true; imgMem.delete(k); imgMemOnly.delete(k); try { d.close(); } catch {} resolve(requestOk); };
+    t.onerror = falhou;
+    t.onabort = falhou;
+  });
+};
+const idbGet = async k => {
+  if (imgMem.has(k)) return imgMem.get(k);
+  let d;
+  try { d = await idb(); } catch { return null; }
+  return new Promise(resolve => {
+    let t, r, value = null, requestOk = false, settled = false;
+    const falhou = () => { if (settled) return; settled = true; try { d.close(); } catch {} resolve(null); };
+    try { t = d.transaction('imgs', 'readonly'); r = t.objectStore('imgs').get(k); }
+    catch { falhou(); return; }
+    r.onsuccess = () => { requestOk = true; value = r.result || null; };
+    r.onerror = falhou;
+    t.onerror = falhou;
+    t.onabort = falhou;
+    t.oncomplete = () => { if (settled) return; settled = true; try { d.close(); } catch {} resolve(requestOk ? value : null); };
+  });
+};
 function salvar() { try { localStorage.setItem(LS, JSON.stringify({ cena: E.cena, sel: E.sel, checkpoints: E.checkpoints, versoes: E.versoes, jobs: E.jobs, url: E.backend.url })); } catch { aviso('Não foi possível salvar no navegador (espaço cheio?).'); } }
 function carregar() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && !validarCena(j.cena)) { Object.assign(E, { cena: j.cena, sel: j.sel, checkpoints: j.checkpoints || [], versoes: j.versoes || [], jobs: j.jobs || [] }); E.backend.url = j.url || ''; return true; } } catch { } return false; }
 
@@ -150,19 +205,19 @@ async function renderLocal() { const svg = svgFinal(); const { blob } = await sv
 $('#render-local').addEventListener('click', async () => {
   const r = await renderLocal(); const id = 'v-' + Date.now().toString(36);
   await idbPut(id, r.blob); E.versoes.push({ id, tipo: 'programatica', metodo: 'Renderização local determinística da cena (SVG → PNG no navegador)', quando: agora(), sha256: r.sha, shaFonte: r.shaSvg, largura: E.cena.largura, altura: E.cena.altura, bytes: r.blob.size, meta: { navegador: navigator.userAgent.replace(/.*(Chrome|Firefox|Version)\/(\S+).*/, '$1 $2') } });
-  versoes(); salvar(); $('#hash-local').textContent = `PNG local: ${r.sha}`; aviso('PNG gerado a partir da cena atual.'); });
+  versoes(); salvar(); $('#hash-local').textContent = `PNG local: ${r.sha}`; aviso('PNG gerado a partir da cena atual.' + avisoPersistencia(id)); });
 function versoes() {
   const ul = $('#versoes'); ul.innerHTML = '';
   const rot = { programatica: 'Programática (sem modelo)', 'somente-prompt': 'Gerada só por prompt', condicionada: 'Condicionada pela cena', 'svg-importado': 'SVG redesenhado importado' };
   for (const c of E.checkpoints) ul.insertAdjacentHTML('beforeend', `<li data-k="ck" data-id="${esc(c.id)}"><b>Checkpoint:</b> ${esc(c.nome)} <time datetime="${esc(c.quando)}">${esc(c.quando.slice(0, 16).replace('T', ' '))}</time><br><code>cena ${esc(c.sha256.slice(0, 12))}…</code> <button type="button" class="btn2" data-a="restaurar">Restaurar</button></li>`);
-  for (const v of E.versoes) ul.insertAdjacentHTML('beforeend', `<li data-k="v" data-id="${esc(v.id)}"><b>${esc(rot[v.tipo] || v.tipo)}</b> ${esc(v.metodo || '')}<br><span>${v.largura}×${v.altura}, ${v.bytes} bytes</span> <code>${esc(v.sha256.slice(0, 12))}…</code>${v.shaFonte ? ` <span>(fonte ${esc(v.shaFonte.slice(0, 8))}…)</span>` : ''}<br><span class="prov">Origem: ${esc(v.meta?.origem || 'neste navegador')}${v.meta?.modelo ? `; modelo declarado: ${esc(v.meta.modelo)} ${esc(v.meta.versaoModelo || '')}` : ''}${v.meta?.seed ? `; seed ${esc(v.meta.seed)}` : ''}${v.meta?.job ? `; job ${esc(v.meta.job.slice(0, 12))}…` : ''}</span><br>${v.tipo === 'svg-importado' ? '<button type="button" class="btn2" data-a="abrir-svg">Abrir como cena nova</button> ' : '<button type="button" class="btn2" data-a="baixar-v">Baixar</button> '}</li>`);
+  for (const v of E.versoes) ul.insertAdjacentHTML('beforeend', `<li data-k="v" data-id="${esc(v.id)}"><b>${esc(rot[v.tipo] || v.tipo)}</b> ${esc(v.metodo || '')}<br><span>${v.largura}×${v.altura}, ${v.bytes} bytes</span> <code>${esc(v.sha256.slice(0, 12))}…</code>${v.shaFonte ? ` <span>(fonte ${esc(v.shaFonte.slice(0, 8))}…)</span>` : ''}<br><span class="prov">Origem: ${esc(v.meta?.origem || 'neste navegador')}${v.meta?.modelo ? `; modelo declarado: ${esc(v.meta.modelo)} ${esc(v.meta.versaoModelo || '')}` : ''}${v.meta?.seed ? `; seed ${esc(v.meta.seed)}` : ''}${v.meta?.job ? `; job ${esc(v.meta.job.slice(0, 12))}…` : ''}</span>${imgMemOnly.has(v.id) ? `<p class="aviso-idb" role="status">${idsProvaCanonica.has(v.id) ? 'Imagem da prova disponível só nesta sessão; após recarregar, a fonte canônica será conferida e poderá reidratá-la.' : 'Imagem importada disponível só nesta sessão; ficará indisponível após recarregar porque não há fonte canônica para reidratá-la.'}</p>` : ''}<br>${v.tipo === 'svg-importado' ? '<button type="button" class="btn2" data-a="abrir-svg">Abrir como cena nova</button> ' : '<button type="button" class="btn2" data-a="baixar-v">Baixar</button> '}</li>`);
   if (!ul.children.length) ul.innerHTML = '<li>Nenhuma versão ainda.</li>';
-  for (const s of [$('#cmp-a'), $('#cmp-b')]) { const at = s.value; s.innerHTML = '<option value="atual">Cena atual (render local, sem salvar)</option>' + E.checkpoints.map(c => `<option value="${esc(c.id)}">Checkpoint: ${esc(c.nome)}</option>`).join('') + E.versoes.filter(v => v.tipo !== 'svg-importado').map(v => `<option value="${esc(v.id)}">${esc(rot[v.tipo])} ${esc(v.sha256.slice(0, 8))}</option>`).join(''); if ([...s.options].some(o => o.value === at)) s.value = at; }
+  for (const s of [$('#cmp-a'), $('#cmp-b')]) { const at = s.value; s.innerHTML = '<option value="atual">Cena atual (render local, sem salvar)</option>' + E.checkpoints.map(c => `<option value="${esc(c.id)}">Checkpoint: ${esc(c.nome)}</option>`).join('') + E.versoes.filter(v => v.tipo !== 'svg-importado' && v.id !== 'v-prova-v1-generated').map(v => `<option value="${esc(v.id)}">${esc(rot[v.tipo])} ${esc(v.sha256.slice(0, 8))}</option>`).join(''); if ([...s.options].some(o => o.value === at)) s.value = at; }
   if ($('#cmp-b').options.length > 1 && $('#cmp-b').value === $('#cmp-a').value) $('#cmp-b').selectedIndex = $('#cmp-b').options.length - 1;
 }
 $('#versoes').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const li = b.closest('li'), id = li.dataset.id;
   if (b.dataset.a === 'restaurar') { const c = E.checkpoints.find(x => x.id === id); mutar(() => { E.cena = clone(c.cena); E.sel = null; }, `Checkpoint restaurado: ${c.nome}.`); }
-  if (b.dataset.a === 'baixar-v') { const blob = await idbGet(id); if (blob) baixar(blob, `versao-${id}.png`); }
+  if (b.dataset.a === 'baixar-v') { const blob = await idbGet(id); if (blob) baixar(blob, `versao-${id}.png`); else aviso('Imagem desta versão indisponível: o navegador não a manteve no armazenamento local.'); }
   if (b.dataset.a === 'abrir-svg') { const v = E.versoes.find(x => x.id === id); mutar(() => { E.cena = clone(v.cena); E.sel = null; }, 'SVG redesenhado aberto como cena atual. A fonte anterior continua no histórico (desfazer).'); } });
 
 // ---------- importar resultado externo ----------
@@ -173,7 +228,7 @@ $('#form-import').addEventListener('submit', async e => { e.preventDefault(); co
   const buf = await arq.arrayBuffer(); let bmp; try { bmp = await createImageBitmap(new Blob([buf], { type: arq.type })); } catch { return aviso('Não consegui ler essa imagem (use PNG, JPG ou WebP).'); }
   const id = 'v-' + Date.now().toString(36); await idbPut(id, new Blob([buf], { type: arq.type }));
   E.versoes.push({ id, tipo, metodo: tipo === 'programatica' ? 'Imagem programática importada' : 'Resultado importado de um modelo; probabilístico, não é pixel a pixel da cena', quando: agora(), sha256: await sha256(buf), largura: bmp.width, altura: bmp.height, bytes: arq.size, meta });
-  versoes(); salvar(); aviso(`Resultado importado e registrado (${bmp.width}×${bmp.height}). Declaração de modelo e parâmetros é sua; não é verificada.`); });
+  versoes(); salvar(); aviso(`Resultado importado e registrado (${bmp.width}×${bmp.height}). Declaração de modelo e parâmetros é sua; não é verificada.` + avisoPersistencia(id)); });
 
 // ---------- prova real (arquivos originais do Dot) ----------
 const PROVA = 'estudio/exemplos/prova-svg-first/';
@@ -216,17 +271,28 @@ $('#prova-abrir').addEventListener('click', async () => {
     if (!E.checkpoints.some(c => c.sha256 === sha1)) E.checkpoints.push({ id: 'ck-prova-v1', nome: 'Prova real: SVG v1 (Dot)', quando: agora0, cena: clone(r1.cena), sha256: sha1 });
     if (!E.checkpoints.some(c => c.sha256 === sha2)) E.checkpoints.push({ id: 'ck-prova-v2', nome: 'Prova real: SVG v2 (Dot)', quando: agora0, cena: clone(r2.cena), sha256: sha2 });
     E.cena = r2.cena; E.sel = null;
-    const addV = async (id, tipo, metodo, nome, meta, shaFonte) => { const b = bufs[nome]; const sh = await sha256(b); if (E.versoes.some(v => v.sha256 === sh)) return;
-      const bmp = await createImageBitmap(new Blob([b], { type: 'image/png' })); await idbPut(id, new Blob([b], { type: 'image/png' }));
-      E.versoes.push({ id, tipo, metodo, quando: agora0, sha256: sh, largura: bmp.width, altura: bmp.height, bytes: b.byteLength, meta, shaFonte }); };
+    const addV = async (id, tipo, metodo, nome, meta, shaFonte) => {
+      const b = bufs[nome], esperado = PROVA_ARQ.find(a => a[0] === nome)?.[2];
+      if (!b || !esperado || typeof Blob !== 'function') throw new Error(`Fonte canônica indisponível ou sem SHA esperado: ${nome}`);
+      const sh = await sha256(b);
+      if (sh !== esperado) throw new Error(`SHA da fonte canônica não confere: ${nome}`);
+      const blob = new Blob([b], { type: 'image/png' });
+      if (typeof blob.arrayBuffer !== 'function' || await sha256(await blob.arrayBuffer()) !== esperado) throw new Error(`Blob da fonte canônica não confere: ${nome}`);
+      const bmp = await createImageBitmap(blob);
+      const existente = E.versoes.find(v => v.id === id);
+      await idbPut(id, blob);
+      const verificada = { id, tipo, metodo, quando: existente?.quando || agora0, sha256: sh, largura: bmp.width, altura: bmp.height, bytes: b.byteLength, meta: existente?.sha256 === sh ? existente.meta : meta, shaFonte };
+      if (existente) Object.assign(existente, verificada);
+      else E.versoes.push(verificada);
+    };
     await addV('v-prova-v1', 'programatica', 'Render PNG da cena v1 (código, sem modelo)', 'scene-v1.png', { origem: 'Dot; arquivo original da prova real', declarado: true }, sha1);
     await addV('v-prova-v2', 'programatica', 'Render PNG da cena v2 (código, sem modelo)', 'scene-v2.png', { origem: 'Dot; arquivo original da prova real', declarado: true }, sha2);
     await addV('v-prova-gen', 'condicionada', 'Resultado importado de um modelo; probabilístico, não é pixel a pixel da cena', 'scene-v2-generated.png',
       { origem: 'Dot, pelo ChatGPT', modelo: 'modelo de imagem do ChatGPT (nome exato não exposto)', versaoModelo: 'não exposta', seed: 'não exposta', parametros: 'referência: scene-v2.png; prompt: generation-prompt.txt', job: 'prova-real', declarado: true }, sha2);
     tudo(); versoes(); salvar();
     $('#cmp-a').value = 'v-prova-v1'; $('#cmp-b').value = 'v-prova-v2';
-    aviso(`Prova real carregada: v2 é a cena atual (${r2.cena.objetos.length} objetos), v1 e v2 são checkpoints, e 3 imagens entraram em Versões. Todos os SHA-256 conferem.`);
-  } catch (err) { aviso('Falha ao carregar a prova: ' + err.message); } finally { btn.disabled = false; }
+    aviso(`Prova real carregada: v2 é a cena atual (${r2.cena.objetos.length} objetos), v1 e v2 são checkpoints, e 3 imagens entraram em Versões. Todos os SHA-256 conferem.` + (imgMemOnly.size ? ' Imagens não persistidas ficam disponíveis só nesta sessão.' : ''));
+  } catch (err) { aviso('Falha ao carregar a prova: ' + (err?.message || String(err) || 'erro sem detalhe')); } finally { btn.disabled = false; }
 });
 
 // ---------- comparação ----------
@@ -234,17 +300,20 @@ async function bitmapDe(ref) {
   const l = E.cena.largura, a = E.cena.altura;
   if (ref === 'atual') { const { canvas } = await svgParaPNG(svgFinal(), l, a); return canvas; }
   const ck = E.checkpoints.find(c => c.id === ref); if (ck) { const { canvas } = await svgParaPNG(cenaParaSVG(ck.cena), ck.cena.largura, ck.cena.altura); return canvas; }
-  const blob = await idbGet(ref); return createImageBitmap(blob);
+  const blob = await idbGet(ref); if (!blob) throw new Error('A imagem desta versão não está disponível neste navegador.'); return createImageBitmap(blob);
 }
 function noQuadro(src, l, a) { const c = document.createElement('canvas'); c.width = l; c.height = a; const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, l, a); const k = Math.min(l / src.width, a / src.height), w = src.width * k, h = src.height * k; g.drawImage(src, (l - w) / 2, (a - h) / 2, w, h); return { c, esticou: Math.abs(src.width / src.height - l / a) > .01 }; }
 $('#comparar').addEventListener('click', async () => {
-  const l = E.cena.largura, a = E.cena.altura; const A = noQuadro(await bitmapDe($('#cmp-a').value), l, a), B = noQuadro(await bitmapDe($('#cmp-b').value), l, a);
-  const dA = $('#cv-a'), dB = $('#cv-b'), dD = $('#cv-d'); for (const c of [dA, dB, dD]) { c.width = l; c.height = a; }
-  dA.getContext('2d').drawImage(A.c, 0, 0); dB.getContext('2d').drawImage(B.c, 0, 0);
-  const ia = A.c.getContext('2d').getImageData(0, 0, l, a), ib = B.c.getContext('2d').getImageData(0, 0, l, a), out = new ImageData(l, a); let soma = 0, difs = 0;
-  for (let i = 0; i < ia.data.length; i += 4) { const d = (Math.abs(ia.data[i] - ib.data[i]) + Math.abs(ia.data[i + 1] - ib.data[i + 1]) + Math.abs(ia.data[i + 2] - ib.data[i + 2])) / 3; soma += d; if (d > 24) difs++; const v = Math.min(255, d * 3); out.data[i] = v; out.data[i + 1] = 255 - v; out.data[i + 2] = 40; out.data[i + 3] = 255; }
-  dD.getContext('2d').putImageData(out, 0, 0);
-  const px = l * a; $('#cmp-res').textContent = `Diferença média: ${(soma / px / 2.55).toFixed(2)}% · pixels com diferença visível: ${(difs / px * 100).toFixed(2)}%. Verde: igual; vermelho: diferente.${A.esticou || B.esticou ? ' Os formatos não batem com a cena: a imagem foi ajustada com margens cinzas, e a diferença perto das margens não vale.' : ''}`; $('#cmp-area').hidden = false; });
+  try {
+    const l = E.cena.largura, a = E.cena.altura; const A = noQuadro(await bitmapDe($('#cmp-a').value), l, a), B = noQuadro(await bitmapDe($('#cmp-b').value), l, a);
+    const dA = $('#cv-a'), dB = $('#cv-b'), dD = $('#cv-d'); for (const c of [dA, dB, dD]) { c.width = l; c.height = a; }
+    dA.getContext('2d').drawImage(A.c, 0, 0); dB.getContext('2d').drawImage(B.c, 0, 0);
+    const ia = A.c.getContext('2d').getImageData(0, 0, l, a), ib = B.c.getContext('2d').getImageData(0, 0, l, a), out = new ImageData(l, a); let soma = 0, difs = 0;
+    for (let i = 0; i < ia.data.length; i += 4) { const d = (Math.abs(ia.data[i] - ib.data[i]) + Math.abs(ia.data[i + 1] - ib.data[i + 1]) + Math.abs(ia.data[i + 2] - ib.data[i + 2])) / 3; soma += d; if (d > 24) difs++; const v = Math.min(255, d * 3); out.data[i] = v; out.data[i + 1] = 255 - v; out.data[i + 2] = 40; out.data[i + 3] = 255; }
+    dD.getContext('2d').putImageData(out, 0, 0);
+    const px = l * a; $('#cmp-res').textContent = `Diferença média: ${(soma / px / 2.55).toFixed(2)}% · pixels com diferença visível: ${(difs / px * 100).toFixed(2)}%. Verde: igual; vermelho: diferente.${A.esticou || B.esticou ? ' Os formatos não batem com a cena: a imagem foi ajustada com margens cinzas, e a diferença perto das margens não vale.' : ''}`; $('#cmp-area').hidden = false;
+  } catch (err) { $('#cmp-area').hidden = true; $('#cmp-res').textContent = 'Comparação não concluída: ' + (err?.message || String(err ?? 'Falha desconhecida')); }
+});
 $('#cmp-op').addEventListener('input', e => { $('#cv-b').style.opacity = e.target.value / 100; });
 
 // ---------- pacote de controle ----------
@@ -288,7 +357,7 @@ $('#enviar-job').addEventListener('click', async () => {
   try { const r = await fetch(E.backend.url + '/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); const j = await r.json(); if (!r.ok) throw new Error(j.erro || r.status);
     let n = 0; const id = j.id; const ciclo = async () => { const s = await (await fetch(`${E.backend.url}/jobs/${id}`)).json(); st.textContent = `Job ${id}: ${s.estado}${s.mensagem ? ' (' + s.mensagem + ')' : ''}`;
       if (s.estado === 'concluido') { const blob = await (await fetch(`${E.backend.url}/jobs/${id}/resultado`)).blob(); const buf = await blob.arrayBuffer(); const bmp = await createImageBitmap(new Blob([buf])); const vid = 'v-' + Date.now().toString(36); await idbPut(vid, new Blob([buf], { type: blob.type }));
-        E.versoes.push({ id: vid, tipo: s.tipoResultado || 'condicionada', metodo: 'Resultado entregue pelo backend do usuário; probabilístico', quando: agora(), sha256: await sha256(buf), largura: bmp.width, altura: bmp.height, bytes: buf.byteLength, meta: { origem: 'backend ' + (E.backend.info?.nome || ''), declarado: true, ...(s.metadados || {}), job: ultimoPacote.job.id, jobBackend: id } }); versoes(); salvar(); aviso('Resultado do backend importado como versão nova.'); return; }
+        E.versoes.push({ id: vid, tipo: s.tipoResultado || 'condicionada', metodo: 'Resultado entregue pelo backend do usuário; probabilístico', quando: agora(), sha256: await sha256(buf), largura: bmp.width, altura: bmp.height, bytes: buf.byteLength, meta: { origem: 'backend ' + (E.backend.info?.nome || ''), declarado: true, ...(s.metadados || {}), job: ultimoPacote.job.id, jobBackend: id } }); versoes(); salvar(); aviso('Resultado do backend importado como versão nova.' + avisoPersistencia(vid)); return; }
       if (s.estado === 'falhou' || ++n > 900) return; setTimeout(ciclo, 2000); }; ciclo();
   } catch (er) { st.textContent = 'Falha ao enviar: ' + er.message; } });
 
